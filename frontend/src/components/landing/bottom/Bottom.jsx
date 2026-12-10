@@ -21,10 +21,10 @@ const SubHeading = styled.div`
 const Bottom = () => {
   const navigate = useNavigate()
   return (
-    <div className='overflow-x-hidden lg:mt-20'>
+    <div id='about' className='overflow-x-hidden lg:mt-20'>
       <img
         src='/icons/background.png'
-        className='hidden lg:block absolute w-screen h-3/5 mt-20 opacity-30 drop-shadow-2xl right-10 pointer-events-none select-none'
+        className='hidden lg:block absolute w-screen h-3/5 mt-20 opacity-30 dark:opacity-10 dark:invert drop-shadow-2xl right-10 pointer-events-none select-none'
       />
       <div className='relative lg:absolute ml-4 lg:right-80 flex pointer-events-none select-none'>
         <div className='mt-3 w-12 h-12 rounded-full bg-yellow-400' />
@@ -36,12 +36,12 @@ const Bottom = () => {
       </div>
       <div className='block lg:hidden mt-5 ml-5 my-10 lg:my-0'>
         <Heading>
-          A OpenSource Alternative <br /> for all your needs
+          An OpenSource Alternative <br /> for all your needs
         </Heading>
         <div className='flex lg:hidden relative left-32 lg:left-3/4 lg:bottom-40 gap-1'>
           <button
             onClick={() => navigate('/auth')}
-            className='flex jusitfy-center gap-2 border-2 border-gray-500 rounded-full text-sm font-bold p-2 my-5 bg-white hover:bg-black hover:text-white transition-colors'
+            className='flex jusitfy-center gap-2 border-2 border-gray-500 rounded-full text-sm font-bold p-2 my-5 bg-white text-black hover:bg-black hover:text-white transition-colors'
           >
             <div className='mt-1 ml-2'>START NOW</div>
             <RiLoginCircleFill className='mr-2' size={30} />
@@ -65,7 +65,7 @@ const Bottom = () => {
       <div className='hidden lg:flex relative left-4 lg:left-3/4 lg:bottom-40 gap-1'>
         <button
           onClick={() => navigate('/auth')}
-          className='flex jusitfy-center gap-2 border-2 border-gray-500 rounded-full text-sm font-bold p-2 my-5 bg-white hover:bg-black hover:text-white transition-colors'
+          className='flex jusitfy-center gap-2 border-2 border-gray-500 rounded-full text-sm font-bold p-2 my-5 bg-white text-black hover:bg-black hover:text-white transition-colors'
         >
           <div className='mt-1 ml-2'>START NOW</div>
           <RiLoginCircleFill className='mr-2' size={30} />
@@ -76,11 +76,11 @@ const Bottom = () => {
       <div className='relative pointer-events-none select-none'>
         <div className='hidden lg:block absolute bottom-0 mb-5 left-16'>
           <Heading>
-            A OpenSource Alternative <br /> for all your needs
+            An OpenSource Alternative <br /> for all your needs
           </Heading>
           <SubHeading>
-            Create personalized playlists and find music you love, anytime,
-            <br /> anywhere, on all your devices - <b>Exclusively for you.</b>
+            Web app and terminal player with playlists, lyrics, queue and
+            <br /> downloads. MIT licensed - <b>Fork it and contribute.</b>
           </SubHeading>
         </div>
       </div>

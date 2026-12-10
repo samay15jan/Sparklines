@@ -17,14 +17,23 @@ const SubContainer = styled.div`
   ${tw`w-2/3 min-h-screen items-center grid grid-cols-1 justify-center`}
 `
 
+// styles for the form when the dark theme is picked on the landing page
+const darkStyles =
+  'bg-[#0f0f0f] text-gray-100 [&_input]:!bg-neutral-900 [&_input]:!text-white [&_input]:!outline-neutral-700'
+
 const Authentication = () => {
+  const dark = localStorage.getItem('landing-theme') === 'dark'
   const [menu, setMenu] = useState('')
   const [userData, setUserData] = useState('')
 
   useDocumentTitle('Sparklines - Authentication')
 
   return (
-    <div className='lg:grid lg:grid-cols-2 w-screen h-screen overflow-hidden bg-white text-black'>
+    <div
+      className={`lg:grid lg:grid-cols-2 w-screen h-screen overflow-hidden ${
+        dark ? darkStyles : 'bg-white text-black'
+      }`}
+    >
       <AutoNavigate location='/dashboard' />
       <Container>
         <SubContainer>

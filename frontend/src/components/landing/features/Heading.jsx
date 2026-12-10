@@ -26,7 +26,7 @@ const Heading = () => {
       <HeadingText>Improve your music taste</HeadingText>
       <button
         onClick={() => navigate('/auth')}
-        className='flex jusitfy-center gap-2 w-44 border-2 border-black rounded-full text-md font-bold p-2 my-5 hover:bg-black hover:text-white transition-colors'
+        className='flex jusitfy-center gap-2 w-44 border-2 border-black dark:border-white rounded-full text-md font-bold p-2 my-5 hover:bg-black hover:text-white transition-colors'
       >
         <div className='mt-1 ml-3'>START NOW</div>
         <RiLoginCircleFill size={30} />

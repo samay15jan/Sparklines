@@ -14,7 +14,7 @@ const Bar2 = () => {
         className='mt-1 ml-1 hover:animate-spin text-[#00694a]'
       />
       <div className='lg:mx-3 mt-3'>
-        Discover Your Sound with Cutting-Edge Technologies
+        Open Source, Built with React and Node.js
       </div>
       <FaNodeJs
         size={45}

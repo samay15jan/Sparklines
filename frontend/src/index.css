@@ -7,3 +7,19 @@
 body {
   font-family: 'Montserrat', sans-serif;
 }
+
+/* viewport units must be divided by the landing page zoom */
+.landing-zoom .w-screen {
+  width: calc(100vw / var(--zoom));
+}
+.landing-zoom .h-screen {
+  height: calc(100vh / var(--zoom));
+}
+@media (min-width: 1024px) {
+  .landing-zoom .lg\:w-full {
+    width: 100%;
+  }
+  .landing-zoom .lg\:h-screen {
+    height: calc(100vh / var(--zoom));
+  }
+}

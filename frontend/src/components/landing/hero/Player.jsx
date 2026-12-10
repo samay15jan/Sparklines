@@ -7,7 +7,7 @@ import { songDetails } from '../../../api/apiMethods'
 import { useDocumentTitle } from '@uidotdev/usehooks'
 
 const Container = styled.div`
-  ${tw`-mt-5 lg:mt-[-50px] -ml-10 lg:ml-28 w-72 lg:w-96 h-28 lg:h-32 rounded-full bg-gray-200 opacity-90 drop-shadow-sm`}
+  ${tw`-mt-5 lg:mt-[-50px] -ml-10 lg:ml-28 w-72 lg:w-96 h-28 lg:h-32 rounded-full bg-gray-200 opacity-90 drop-shadow-sm text-black`}
 `
 const Controller = styled.div`
   ${tw`absolute top-10 lg:top-12 left-10 lg:left-12 text-gray-100`}

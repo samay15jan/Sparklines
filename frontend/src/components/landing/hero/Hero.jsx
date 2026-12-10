@@ -3,6 +3,7 @@ import tw from 'twin.macro'
 import styled from 'styled-components'
 import { GoArrowUpRight } from 'react-icons/go'
 import { useNavigate } from 'react-router-dom'
+import { FaGithub } from 'react-icons/fa6'
 const Player = lazy(() => import('./Player'))
 const ArrowDesign = lazy(() => import('./ArrowDesign'))
 
@@ -37,15 +38,15 @@ const Button = styled.button`
 const Hero = ({ apiResponse }) => {
   const navigate = useNavigate()
   return (
-    <div className='ml-5 lg:ml-10 mt-24 lg:mt-28 grid grid-col-1 lg:grid-cols-2 px-0 lg:px-10 w-screen h-auto lg:h-screen'>
+    <div className='ml-5 lg:ml-10 mt-24 lg:mt-36 grid grid-col-1 lg:grid-cols-2 px-0 lg:px-10 w-screen h-auto lg:h-screen'>
       <div>
         <div className='w-screen lg:w-full'>
           <ArrowDesign />
           <Heading>LIVE YOUR DAY WITH MUSIC</Heading>
           <HeadingMobile>LIVE YOUR DAY WITH MUSIC</HeadingMobile>
           <SubHeading>
-            Make your day more lively with a variety of music that suits your
-            mood, and get premium like features at no cost.
+            Free, open source music streaming with playlists and lyrics, on the
+            web or in your terminal.
           </SubHeading>
         </div>
         <div className='block lg:hidden ml-12 h-auto w-2/3 my-5'>
@@ -58,12 +59,18 @@ const Hero = ({ apiResponse }) => {
         </div>
         <div className='flex w-2/3 mt-4 lg:mt-0 lg:w-auto ml-2 lg:ml-0'>
           <Button
-            onClick={() => navigate('/auth')}
-            className='bg-[#CAFC00] shadow-xl shadow-[#CAFC00]'
+            onClick={() =>
+              window.open(
+                'https://github.com/samay15jan/sparklines',
+                '_blank',
+                'noopener,noreferrer'
+              )
+            }
+            className='bg-[#CAFC00] shadow-xl shadow-[#CAFC00] rounded-md'
           >
-            GET PREMIUM <GoArrowUpRight size={30} />
+            Give a star on <FaGithub size={30} />
           </Button>
-          <Button onClick={() => navigate('/auth')}>
+          <Button onClick={() => navigate('/auth')} className='dark:text-white'>
             TRY FOR FREE <GoArrowUpRight size={30} />
           </Button>
         </div>

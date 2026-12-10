@@ -3,6 +3,7 @@ import tw from 'twin.macro'
 
 const Container = styled.div`
   ${tw`w-screen mt-10 mb-5 text-center`}
+  width: calc(100vw / var(--zoom, 1));
 `
 const Heading = styled.div`
   ${tw`text-lg font-bold mb-2 flex justify-center`}
