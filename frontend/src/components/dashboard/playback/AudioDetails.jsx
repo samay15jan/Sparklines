@@ -5,7 +5,7 @@ import useRQGlobalState from '../../../utils/useRQGlobalState'
 import { useNavigate } from 'react-router-dom'
 
 const Image = styled.img`
-  ${tw`w-12 h-12 rounded-lg mr-2 pointer-events-none select-none lg:h-14 lg:w-14 lg:rounded-md lg:mr-3`}
+  ${tw`w-11 h-11 rounded-xl mr-2.5 pointer-events-none select-none object-cover lg:h-14 lg:w-14 lg:rounded-md lg:mr-3`}
 `
 const Heading = styled.div`
   ${tw`px-1 opacity-80 cursor-pointer truncate text-[13px] lg:text-sm lg:font-semibold lg:opacity-90 lg:max-w-[180px]`}

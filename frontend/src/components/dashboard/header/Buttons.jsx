@@ -19,21 +19,16 @@ const Buttons = ({ name }) => {
     }
   }
 
+  const Icon = name === 'forward' ? IoIosArrowForward : IoIosArrowBack
+
   return (
-    <button>
-      {name === 'forward' ? (
-        <IoIosArrowForward
-          onClick={handleNav}
-          size={30}
-          className='p-1 bg-opacity-80 bg-black rounded-full hover:bg-opacity-50'
-        />
-      ) : (
-        <IoIosArrowBack
-          onClick={handleNav}
-          size={30}
-          className='p-1 bg-opacity-80 bg-black rounded-full hover:bg-opacity-50'
-        />
-      )}
+    <button
+      type='button'
+      aria-label={name === 'forward' ? 'Go forward' : 'Go back'}
+      onClick={handleNav}
+      className='flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/90 shadow-[0_8px_24px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition hover:bg-white/20 active:scale-95'
+    >
+      <Icon size={18} />
     </button>
   )
 }

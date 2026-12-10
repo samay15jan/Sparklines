@@ -11,11 +11,12 @@ const Discography = lazy(() => import('../routeTypes/components/Discography'))
 const LikedSongs = lazy(() => import('../routeTypes/LikedSongs'))
 const Playlists = lazy(() => import('../routeTypes/Playlists'))
 
-const MainScreen = ({ showMenu, onOpenArtistsPanel }) => {
+const MainScreen = ({ showMenu }) => {
   return (
-    <div className='w-full overflow-y-auto bg-[#0f0f0f] h-[calc(100vh-8rem)] lg:h-[calc(100vh-5rem)] my-2 mx-1 rounded-lg lg:col-span-8'>
-      <div className='relative '>
-        <Header onOpenArtistsPanel={onOpenArtistsPanel} />
+    <div className='relative m-2 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl bg-[#0f0f0f] lg:col-span-8 lg:mx-1 lg:rounded-lg'>
+      {/* zero-height sticky anchor: the header floats over the page as it scrolls */}
+      <div className='sticky top-0 z-40 h-0'>
+        <Header />
       </div>
       {showMenu === 'search' && <Search />}
       {showMenu === 'home' && <Homepage />}
@@ -27,6 +28,8 @@ const MainScreen = ({ showMenu, onOpenArtistsPanel }) => {
       {showMenu === 'recently-played' && <RecentlyPlayed />}
       {showMenu === 'liked' && <LikedSongs />}
       {showMenu === 'playlists' && <Playlists />}
+      {/* room for the floating player + nav pill on mobile */}
+      <div className='h-44 shrink-0 lg:hidden' />
     </div>
   )
 }

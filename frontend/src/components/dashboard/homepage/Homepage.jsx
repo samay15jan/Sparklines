@@ -6,6 +6,7 @@ import useRQGlobalState from '../../../utils/useRQGlobalState'
 import { AnimatePresence, motion } from 'framer-motion'
 const Carousel = lazy(() => import('./Carousel'))
 const Skeleton = lazy(() => import('./Skeleton'))
+const PersonalFeed = lazy(() => import('./PersonalFeed'))
 
 const Heading = styled.div`
   ${tw`mt-5 text-2xl font-bold`}
@@ -57,6 +58,7 @@ const Homepage = () => {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2 }}
       >
+        <PersonalFeed />
         {data
           ? types.map((type) => (
               <div key={type.id}>

@@ -20,6 +20,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import useRQGlobalState from '../../../utils/useRQGlobalState'
+import { pushHistory } from '../../../utils/playbackHistory'
 
 const QueueScreen = ({ showMenu, handleMenu, isPublic }) => {
   const [playbackDetails, setPlaybackDetails] =
@@ -197,6 +198,7 @@ const QueueList = ({
   function playSong() {
     const filteredSong = queueData.filter((task) => task.id === id)
     if (filteredSong.length > 0) {
+      pushHistory(queueData[0])
       const newQueueData = [
         filteredSong[0],
         ...queueData.filter((task) => task.id !== id),

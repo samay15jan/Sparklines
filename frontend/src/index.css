@@ -6,6 +6,8 @@
 
 body {
   font-family: 'Montserrat', sans-serif;
+  /* no pull-to-refresh / rubber-band while swiping sheets */
+  overscroll-behavior-y: none;
 }
 
 /* viewport units must be divided by the landing page zoom */

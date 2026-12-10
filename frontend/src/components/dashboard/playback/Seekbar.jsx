@@ -6,16 +6,23 @@ import useRQGlobalState from '../../../utils/useRQGlobalState'
 const Container = styled.div`
   ${tw`flex w-full items-center gap-2 lg:gap-3`}
 `
-const TimeLabel = styled.label`
-  ${tw`hidden text-[11px] opacity-60 tabular-nums lg:block lg:text-xs`}
-`
+const TimeLabel = ({ show, children }) => (
+  <label
+    className={`text-[11px] tabular-nums opacity-60 lg:block lg:text-xs ${
+      show ? 'block' : 'hidden'
+    }`}
+  >
+    {children}
+  </label>
+)
 const SeekingBar = styled.input`
   ${tw`w-full`}
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
 
-  height: 4px;
+  height: 16px; /* tall hit area, the visible track is still 4px */
+  background: transparent;
   border-radius: 20px;
   outline: none;
   cursor: pointer;
@@ -45,7 +52,7 @@ const SeekingBar = styled.input`
     border-radius: 50%;
 
     background-color: #ffffff;
-    opacity: 0;
+    opacity: ${({ $thumb }) => ($thumb ? 1 : 0)};
     transition: opacity 0.1s;
   }
 
@@ -72,7 +79,7 @@ const SeekingBar = styled.input`
     border: none;
     border-radius: 50%;
     background-color: #ffffff;
-    opacity: 0;
+    opacity: ${({ $thumb }) => ($thumb ? 1 : 0)};
   }
 
   &:hover::-moz-range-thumb {
@@ -80,53 +87,65 @@ const SeekingBar = styled.input`
   }
 `
 
-const Seekbar = () => {
+const Seekbar = ({ showTimes = false, alwaysShowThumb = false }) => {
   const [playerRef] = useRQGlobalState('playerRef', null)
+  const audio = playerRef?.data
   const [currentTime, setCurrentTime] = useState(0)
+  const [duration, setDuration] = useState(0)
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (playerRef?.data) {
-        setCurrentTime(playerRef.data.currentTime)
-      }
-    }, 1000)
-
-    return () => clearInterval(interval)
-  }, [playerRef])
+    if (!audio) return
+    const update = () => {
+      setCurrentTime(audio.currentTime || 0)
+      setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
+    }
+    update()
+    audio.addEventListener('timeupdate', update)
+    audio.addEventListener('loadedmetadata', update)
+    audio.addEventListener('durationchange', update)
+    return () => {
+      audio.removeEventListener('timeupdate', update)
+      audio.removeEventListener('loadedmetadata', update)
+      audio.removeEventListener('durationchange', update)
+    }
+  }, [audio])
 
   const handleSeekChange = (event) => {
     const newTime = parseFloat(event.target.value)
-    if (playerRef?.data) {
-      playerRef.data.currentTime = newTime
+    if (audio) {
+      audio.currentTime = newTime
       setCurrentTime(newTime)
     }
   }
 
   function formatTime(time) {
+    if (!time || !Number.isFinite(time)) return '0:00'
     const minutes = Math.floor(time / 60)
     const seconds = Math.floor(time % 60)
-    if ((!minutes, !seconds)) return
     return `${minutes}:${seconds.toString().padStart(2, '0')}`
   }
+
+  const progress = duration ? Math.min(100, (currentTime / duration) * 100) : 0
 
   return (
     <>
       {playerRef && (
         <Container>
-          <TimeLabel>{formatTime(currentTime) || '0:00'}</TimeLabel>
+          <TimeLabel show={showTimes}>{formatTime(currentTime)}</TimeLabel>
 
           <SeekingBar
             type='range'
+            aria-label='Seek'
             min='0'
-            max={playerRef?.data?.duration || 100}
+            max={duration || 100}
             step='0.1'
             value={currentTime || 0}
             onChange={handleSeekChange}
+            $progress={progress}
+            $thumb={alwaysShowThumb}
           />
 
-          <TimeLabel>
-            {formatTime(playerRef?.data?.duration) || '0:00'}
-          </TimeLabel>
+          <TimeLabel show={showTimes}>{formatTime(duration)}</TimeLabel>
         </Container>
       )}
     </>

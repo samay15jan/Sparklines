@@ -1,46 +1,40 @@
 import { FaHistory } from 'react-icons/fa'
 import { FaGithub } from 'react-icons/fa6'
-import { MdQueueMusic } from 'react-icons/md'
 import { useNavigate } from 'react-router-dom'
 import Buttons from './Buttons'
 import UserProfile from './profile/UserProfile'
 
-const Header = ({ onOpenArtistsPanel }) => {
+const pillButton =
+  'flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white active:scale-95'
+
+const Header = () => {
   const navigate = useNavigate()
 
   return (
-    <div className='absolute z-50 w-full mt-5 px-5 grid grid-cols-6'>
-      <div className='flex gap-3 col-span-5'>
+    <div className='pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between px-3 pt-3 lg:px-5 lg:pt-5'>
+      <div className='pointer-events-auto flex gap-2'>
         <Buttons name='backward' />
         <Buttons name='forward' />
       </div>
-      <div className='bg-black bg-opacity-60 rounded-full py-1  flex gap-3'>
+
+      {/* small glass pill, same language as the bottom nav */}
+      <div className='pointer-events-auto relative flex items-center gap-0.5 rounded-full border border-white/15 bg-white/10 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.4)] backdrop-blur-2xl backdrop-saturate-150'>
         <a
           href='https://github.com/samay15jan/sparklines'
           rel='noreferrer'
           target='_blank'
+          aria-label='GitHub'
+          className={pillButton}
         >
-          <FaGithub
-            size={31}
-            className='p-1 mt-[1px] ml-2 opacity-80 bg-black rounded-full'
-          />
+          <FaGithub size={16} />
         </a>
-        <button>
-          <FaHistory
-            onClick={() => navigate('/dashboard/recently-played')}
-            size={30}
-            className='p-1 opacity-80 bg-black rounded-full'
-          />
-        </button>
         <button
-          aria-label='Open now playing panel'
-          className='lg:hidden'
-          onClick={onOpenArtistsPanel}
+          type='button'
+          aria-label='Listening history'
+          className={pillButton}
+          onClick={() => navigate('/dashboard/recently-played')}
         >
-          <MdQueueMusic
-            size={30}
-            className='p-1 opacity-80 bg-black rounded-full'
-          />
+          <FaHistory size={15} />
         </button>
         <UserProfile />
       </div>

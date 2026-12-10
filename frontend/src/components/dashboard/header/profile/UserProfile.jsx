@@ -1,27 +1,34 @@
-import { useState } from 'react'
-import userData from '../../../../utils/userData'
-import styled from 'styled-components'
-import tw from 'twin.macro'
-import { GrClose } from 'react-icons/gr'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
+import userData from '../../../../utils/userData'
 import Menu from './Menu'
 
-const Container = styled.div`
-  ${tw`mt-[1px]`}
-`
-const Image = styled.img`
-  ${tw`p-1 bg-black rounded-full w-8`}
-`
+const DEFAULT_PIC =
+  'https://res.cloudinary.com/sparklines/image/upload/c_fill,h_500,w_500/v1710355835/default/bzcj4ipftbmo48v30din.png'
 
 const UserProfile = () => {
-  const [menu, showMenu] = useState(false)
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef(null)
   const userdata = userData()
   const navigate = useNavigate()
 
-  function handleClick() {
-    showMenu(!menu)
-  }
+  // click outside / Escape closes the panel
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e) => {
+      if (!rootRef.current?.contains(e.target)) setOpen(false)
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
 
   function handleLogout() {
     localStorage.removeItem('userId')
@@ -33,24 +40,34 @@ const UserProfile = () => {
   }
 
   return (
-    <AnimatePresence>
-      <Container>
-        <div onClick={handleClick}>
-          {menu ? (
-            <GrClose
-              className='right-0 m-1 mt-1 opacity-80 p-[1px]'
-              size={20}
-            />
-          ) : (
-            <Image src={userdata.profilePic} alt='userImg' />
-          )}
-        </div>
+    <div ref={rootRef}>
+      <button
+        type='button'
+        aria-label='Open profile'
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className={`flex h-8 w-8 items-center justify-center rounded-full transition active:scale-95 ${
+          open ? 'ring-2 ring-white/70' : 'hover:ring-2 hover:ring-white/30'
+        }`}
+      >
+        <img
+          src={userdata.profilePic || DEFAULT_PIC}
+          alt=''
+          className='h-7 w-7 rounded-full object-cover'
+        />
+      </button>
 
-        <div className='relative right-0 w-auto'>
-          {menu && <Menu userdata={userdata} handleLogout={handleLogout} />}
-        </div>
-      </Container>
-    </AnimatePresence>
+      {/* anchored to the header pill, not to this wrapper */}
+      <AnimatePresence>
+        {open && (
+          <Menu
+            userdata={userdata}
+            handleLogout={handleLogout}
+            onClose={() => setOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
   )
 }
 

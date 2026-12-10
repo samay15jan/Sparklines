@@ -5,6 +5,7 @@ import { useDocumentTitle } from '@uidotdev/usehooks'
 import { useLocation } from 'react-router-dom'
 import useRQGlobalState from '../../../utils/useRQGlobalState'
 import { artistSongs, recommendedSongs } from '../../../api/apiMethods'
+import { pushHistory } from '../../../utils/playbackHistory'
 const AudioDetails = lazy(() => import('./AudioDetails'))
 const AudioVisualizer = lazy(() => import('./AudioVisualizer'))
 const AudioController = lazy(() => import('./AudioController'))
@@ -13,9 +14,6 @@ const SeekBar = lazy(() => import('./Seekbar'))
 const MenuButtons = lazy(() => import('./MenuButtons'))
 const VolumeController = lazy(() => import('./VolumeController'))
 
-const Container = styled.div`
-  ${tw`bg-black w-full p-1 text-sm font-semibold lg:h-24 lg:border-t lg:border-white/10 lg:px-6 lg:py-0`}
-`
 const SubContainer = styled.div`
   ${tw`grid h-full grid-cols-[minmax(200px,1fr)_2fr_minmax(200px,1fr)] items-center gap-6`}
 `
@@ -51,18 +49,20 @@ const Player = () => {
 
   // Handle Queue
   useEffect(() => {
-    if (!audioRef?.current) return
-    const audioElement = audioRef.current
+    const audioElement = audioRef?.current
+    if (!audioElement) return
 
-    const handleSongEnd = async () => {
+    const handleSongEnd = () => {
       if (!playbackDetails?.data) return
-      const newData = playbackDetails?.data?.filter(
+      pushHistory(playbackDetails.data[0])
+      const newData = playbackDetails.data.filter(
         (song) => song?.id != id?.data
       )
       setPlaybackDetails(newData)
       setCurrentSong(newData[0])
     }
     audioElement.addEventListener('ended', handleSongEnd)
+    return () => audioElement.removeEventListener('ended', handleSongEnd)
   }, [audioRef?.current?.currentTime, playbackDetails?.data])
 
   // fetch new data for queue
@@ -124,12 +124,14 @@ const Playback = ({ isPublic, onOpenArtistsPanel }) => {
     onOpenArtistsPanel?.()
   }
 
+  const stop = (e) => e.stopPropagation()
+
   return (
     <>
       {!isPublic && (
-        <Container>
+        <div className='w-full text-sm font-semibold lg:h-24 lg:border-t lg:border-white/10 lg:bg-black lg:px-6'>
           {/* Desktop: full bar with seek, volume and secondary controls */}
-          <div className='hidden lg:block'>
+          <div className='hidden h-full lg:block'>
             <SubContainer>
               <div className='flex min-w-0 items-center'>
                 <AudioDetails />
@@ -143,35 +145,27 @@ const Playback = ({ isPublic, onOpenArtistsPanel }) => {
             </SubContainer>
           </div>
 
-          {/* Mobile: compact mini-player. Tapping the row (outside the
-              like/play/prev/next buttons and the seek bar) expands to
-              Now Playing. */}
-          <div className='flex flex-col gap-1.5 py-1 lg:hidden'>
-            <div
-              className='flex items-center gap-2'
-              onClick={handleExpandNowPlaying}
-            >
-              <div className='flex min-w-0 flex-1 items-center'>
-                <AudioDetails />
-              </div>
+          {/* Mobile: floating glass pill. Tapping the row (outside the
+              controls and the seek bar) expands to Now Playing. */}
+          {currentSong?.data && (
+            <div className='pointer-events-auto rounded-[28px] border border-white/15 bg-white/10 px-2.5 pb-1.5 pt-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-2xl backdrop-saturate-150 lg:hidden'>
               <div
-                className='flex items-center'
-                onClick={(e) => e.stopPropagation()}
+                className='flex cursor-pointer items-center gap-1'
+                onClick={handleExpandNowPlaying}
               >
-                <MenuButtons onOpenArtistsPanel={onOpenArtistsPanel} />
+                <div className='flex min-w-0 flex-1 items-center'>
+                  <AudioDetails />
+                </div>
+                <div onClick={stop}>
+                  <ControllerButtons variant='mini' />
+                </div>
               </div>
-              <div
-                className='flex items-center'
-                onClick={(e) => e.stopPropagation()}
-              >
-                <ControllerButtons />
+              <div className='px-1' onClick={stop}>
+                <SeekBar />
               </div>
             </div>
-            <div onClick={(e) => e.stopPropagation()}>
-              <SeekBar />
-            </div>
-          </div>
-        </Container>
+          )}
+        </div>
       )}
       {isPublic && (
         <div className='relative z-10 flex mt-10 ml-20 mr-40 justify-between'>

@@ -12,7 +12,9 @@ const ArtistsScreen = lazy(
 )
 
 const Container = styled.div`
-  ${tw`overflow-hidden bg-black text-white w-screen min-h-screen`}
+  ${tw`overflow-hidden bg-black text-white w-full`}
+  height: 100vh;
+  height: 100dvh;
 `
 
 const Dashboard = () => {
@@ -76,21 +78,19 @@ const Dashboard = () => {
 
   return (
     <Container>
-      <div className='relative flex h-screen w-screen flex-col overflow-hidden pb-40 lg:pb-0'>
+      <div className='relative flex h-full w-full flex-col overflow-hidden'>
         <div className='flex min-h-0 flex-1 flex-col lg:flex-row'>
           <MenuBar />
-          <div className='grid min-h-0 flex-1 gap-2 grid-cols-1 lg:grid-cols-12'>
-            <MainScreen
-              showMenu={showMenu}
-              onOpenArtistsPanel={() => setShowArtistsPanel(true)}
-            />
+          <div className='grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-12'>
+            <MainScreen showMenu={showMenu} />
             <ArtistsScreen
               isOpen={showArtistsPanel}
               onClose={() => setShowArtistsPanel(false)}
             />
           </div>
         </div>
-        <div className='fixed bottom-16 left-0 right-0 z-40 lg:static'>
+        {/* Mobile: floats above the nav pill. Desktop: normal bottom bar. */}
+        <div className='pointer-events-none fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] z-40 lg:pointer-events-auto lg:static lg:inset-auto lg:z-auto'>
           <Playback onOpenArtistsPanel={() => setShowArtistsPanel(true)} />
         </div>
       </div>
