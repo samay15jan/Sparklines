@@ -100,7 +100,7 @@ const Menu = ({ userdata, handleLogout, onClose }) => {
 
   return (
     <motion.div
-      className='absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-white/15 bg-[#1a1a1a]/75 text-white shadow-[0_16px_48px_rgba(0,0,0,0.6)] backdrop-blur-2xl bg-[#0e0e0e] backdrop-saturate-150'
+      className='absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-white/15 text-white shadow-[0_16px_48px_rgba(0,0,0,0.6)] backdrop-blur-2xl bg-[#0e0e0e]/95 backdrop-saturate-150'
       initial={{ opacity: 0, y: -8, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.97 }}

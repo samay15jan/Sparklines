@@ -1,9 +1,9 @@
 import axios from 'axios'
 
 // Homepage
-async function homepageData() {
+async function homepageData(only) {
   try {
-    const language = localStorage.getItem('languages') || 'english'
+    const language = only || localStorage.getItem('languages') || 'english'
     const params = { language: language.toLowerCase() }
     return await handleApi(params, '/api/modules')
   } catch (error) {
