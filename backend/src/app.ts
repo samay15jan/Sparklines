@@ -40,6 +40,7 @@ export class App {
       'http://localhost:3001',
       'http://localhost:4173',
       'http://localhost:5173',
+      'https://ba7e-103-164-24-185.ngrok-free.app',
     ]
 
     this.app.use(morgan(this.config.log.format))

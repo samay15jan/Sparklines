@@ -66,6 +66,13 @@ docker compose down
 intend to permanently delete that data. The database user initialization script runs only when
 MongoDB initializes an empty data directory.
 
+### Install Sparklines on a device
+
+Serve the app over HTTPS, then open its site on your device. In Android Chrome, choose **Install app**
+from the browser menu. On iPhone or iPad, open the site in Safari, tap **Share**, then **Add to Home
+Screen**. The app shell and static files are cached for offline launch; account, API, and music
+streaming features still need a network connection.
+
 <h2>🛠️ Installation Steps:</h2>
 
 For a full deployment, use the Docker Compose instructions above. They build and connect the frontend, backend, and MongoDB together.
