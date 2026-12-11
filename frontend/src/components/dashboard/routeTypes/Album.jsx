@@ -64,10 +64,10 @@ const Album = () => {
           }
         >
           {newAlbumDetails && (
-            <div className='relative pt-24 ml-5'>
+            <div className='relative px-4 pb-4 pt-24 sm:px-6 lg:px-8'>
               <Header
                 data={newAlbumDetails}
-                image={newAlbumDetails.data?.image[2].link}
+                image={newAlbumDetails.data?.image?.[2]?.link}
                 type='Album'
                 name={newAlbumDetails.data?.name}
                 artistName={newAlbumDetails.data?.primaryArtists}
@@ -81,7 +81,7 @@ const Album = () => {
         </div>
         {newAlbumDetails && (
           <SongList
-            songs={newAlbumDetails.data?.songs}
+            songs={newAlbumDetails.data?.songs || []}
             releaseDate={handleDate(
               newAlbumDetails.data?.songs[0]?.releaseDate
             )}

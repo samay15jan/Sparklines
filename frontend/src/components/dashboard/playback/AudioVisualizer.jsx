@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Audio } from 'react-loader-spinner'
-import useRQGlobalState from '../../../utils/useRQGlobalState'
+import usePlayerElement from '../../../utils/playerElement'
 
 const AudioVisualizer = () => {
-  const [playerRef] = useRQGlobalState('playerRef', null)
+  const audio = usePlayerElement()
   const [show, setShow] = useState(false)
 
   useEffect(() => {
     const interval = setInterval(() => {
-      if (playerRef?.data?.paused) {
+      if (!audio || audio.paused) {
         setShow(false)
       } else {
         setShow(true)
@@ -16,7 +16,7 @@ const AudioVisualizer = () => {
     }, 1000)
 
     return () => clearInterval(interval)
-  })
+  }, [audio])
 
   return (
     <>

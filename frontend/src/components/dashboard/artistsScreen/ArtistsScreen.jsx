@@ -29,28 +29,32 @@ const ArtistsScreen = ({ isPublic, isOpen = false, onClose }) => {
   }
 
   useEffect(() => {
-    const listId = data && data?.primaryArtistsId
-    if (listId) {
-      const artistIdsArray = listId.split(',').map((id) => id.trim())
-      const artistId = artistIdsArray[0]
-      getData(artistId)
-    }
-  }, [data])
+    let cancelled = false
+    const artistId = data?.primaryArtistsId?.split(',')[0]?.trim()
+    setArtistsData(null)
+    setCurrentLyrics(null)
+    if (!artistId) return () => { cancelled = true }
 
-  async function getData(artistId) {
-    const getArtistData = await artistDetails(artistId)
-    if (getArtistData) {
-      setArtistsData(getArtistData)
-      if (data?.name && data?.primaryArtists) {
-        const name = data?.name?.replaceAll(' ', '+')
-        const artistName = data?.primaryArtists
-          ?.split(',')[0]
-          ?.replaceAll(' ', '+')
-        const getLyrics = await lyrics(name, artistName)
-        setCurrentLyrics(getLyrics)
+    async function loadArtist() {
+      try {
+        const response = await artistDetails(artistId)
+        if (cancelled) return
+        if (response?.data) setArtistsData(response)
+
+        if (data?.name && data?.primaryArtists) {
+          const songName = data.name.replaceAll(' ', '+')
+          const artistName = data.primaryArtists.split(',')[0].replaceAll(' ', '+')
+          const lyricsResponse = await lyrics(songName, artistName)
+          if (!cancelled) setCurrentLyrics(lyricsResponse)
+        }
+      } catch (error) {
+        if (!cancelled) console.error('Unable to load artist information:', error)
       }
     }
-  }
+
+    loadArtist()
+    return () => { cancelled = true }
+  }, [data])
 
   const panelContent = (
     <>
@@ -182,12 +186,12 @@ const ArtistsScreen = ({ isPublic, isOpen = false, onClose }) => {
 
 const SongDetails = ({ handleMenu, songData, showMenu }) => {
   const [showQR, setShowQR] = useState(false)
-  const [url, setUrl] = useState('https://sparklines.vercel.app/')
+  const [url, setUrl] = useState('https://sparklines.samay15jan.com/')
   const artist = songData?.primaryArtists?.split(',').slice(0, 2)
   const artistId = songData?.primaryArtistsId?.replaceAll(' ', '').split(',')
 
   useEffect(() => {
-    setUrl(`https://sparklines.vercel.app/public/${songData?.id}`)
+    setUrl(`https://sparklines.samay15jan.com/public/${songData?.id}`)
   }, [songData])
 
   return (
@@ -224,17 +228,18 @@ const SongDetails = ({ handleMenu, songData, showMenu }) => {
           >
             {songData?.name}
           </h1>
-          <h1 className='flex gap-1 text-sm font-medium opacity-80 mt-1'>
+          <div className='flex gap-1 text-sm font-medium opacity-80 mt-1'>
             {artist.map((name, index) => (
-              <h1
+              <button
+                type='button'
                 className='hover:underline cursor-pointer'
                 key={index}
                 onClick={() => handleMenu('artist', artistId[index])}
               >
                 {name}
-              </h1>
+              </button>
             ))}
-          </h1>
+          </div>
         </div>
         <div className='mt-7 flex'>
           <Options
@@ -319,7 +324,7 @@ const Credits = ({ handleMenu, songData }) => {
   return (
     <div className='relative my-3 bg-[#242424] rounded-lg'>
       <h1 className='text-md font-extrabold z-50 p-4 pb-2'>Credits</h1>
-      <h1 className='px-4 pb-3'>
+      <div className='px-4 pb-3'>
         <div className='text-md font-semibold'>Performed by</div>
         <div className='flex gap-1 text-sm font-medium opacity-80'>
           {artist.map((name, index) => (
@@ -332,25 +337,25 @@ const Credits = ({ handleMenu, songData }) => {
             </h1>
           ))}
         </div>
-      </h1>
-      <h1 className='px-4 pb-3'>
+      </div>
+      <div className='px-4 pb-3'>
         <div className='text-md font-semibold opacity-100'>Release Date</div>
         <div className='text-sm font-medium opacity-80'>
           {songData?.releaseDate}
         </div>
-      </h1>
-      <h1 className='px-4 pb-3'>
+      </div>
+      <div className='px-4 pb-3'>
         <div className='text-md font-semibold opacity-100'>Copyright</div>
         <div className='text-sm font-medium opacity-80'>
           {songData?.copyright}
         </div>
-      </h1>
+      </div>
     </div>
   )
 }
 
 const NextQueue = ({ showMenu, queueData, handleMenu }) => {
-  if (!queueData[1]) return
+  if (!queueData?.[1]) return null
   return (
     <>
       <div className='relative pb-1 bg-[#242424] rounded-lg'>
@@ -367,7 +372,7 @@ const NextQueue = ({ showMenu, queueData, handleMenu }) => {
           queueData={queueData}
           artists={queueData[1]?.primaryArtists}
           artistsIds={queueData[1]?.primaryArtistsId}
-          image={queueData[1].image[1]?.link}
+          image={queueData[1]?.image?.[1]?.link}
           id={queueData[1]?.id}
           name={queueData[1]?.name}
           handleMenu={handleMenu}

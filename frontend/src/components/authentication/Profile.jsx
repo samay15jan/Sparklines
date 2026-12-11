@@ -83,11 +83,25 @@ const Profile = ({ data, onNext, alreadyLoggedIn }) => {
     }
   }
 
-  const setDataLocally = (data) => {
+  const setDataLocally = (updatedData) => {
     localStorage.setItem('userId', userId)
     localStorage.setItem('email', email)
-    localStorage.setItem('username', data.username)
-    localStorage.setItem('profilePic', data.profilePic)
+    localStorage.setItem(
+      'username',
+      updatedData?.username || name || localStorage.getItem('username') || ''
+    )
+    localStorage.setItem(
+      'profilePic',
+      updatedData?.profilePic || pic || imageUrl
+    )
+    if (updatedData?.languages !== undefined) {
+      localStorage.setItem(
+        'languages',
+        Array.isArray(updatedData.languages)
+          ? updatedData.languages.join(',')
+          : updatedData.languages
+      )
+    }
   }
 
   const loadingComponent = (

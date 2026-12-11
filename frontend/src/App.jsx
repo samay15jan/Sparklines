@@ -29,9 +29,7 @@ const Authentication = lazy(() => import('./pages/Authentication'))
 const Public = lazy(() => import('./pages/Public'))
 const Developer = lazy(() => import('./pages/Developer'))
 const API = lazy(() => import('./components/developer/API'))
-const Playground = lazy(() => import('./components/developer/Playground'))
 const Docs = lazy(() => import('./components/developer/Docs'))
-const Settings = lazy(() => import('./components/developer/Settings'))
 
 const router = createBrowserRouter([
   {
@@ -101,16 +99,8 @@ const router = createBrowserRouter([
         element: <API />,
       },
       {
-        path: 'playground',
-        element: <Playground />,
-      },
-      {
         path: 'docs',
         element: <Docs />,
-      },
-      {
-        path: 'settings',
-        element: <Settings />,
       },
     ],
   },

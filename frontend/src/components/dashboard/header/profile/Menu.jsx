@@ -273,6 +273,14 @@ const Menu = ({ userdata, handleLogout, onClose }) => {
           <div className='border-t border-white/10 p-2'>
             <button
               type='button'
+              onClick={() => go('/developer/api')}
+              className='flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold transition hover:bg-white/10'
+            >
+              Developer Area
+              <MdChevronRight size={18} />
+            </button>
+            <button
+              type='button'
               onClick={handleLogout}
               className='flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold text-red-400 transition hover:bg-red-500/10'
             >

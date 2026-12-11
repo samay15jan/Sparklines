@@ -17,7 +17,7 @@ const Heading = styled.div`
 const Response = ({ topResults, songs, albums, artists, playlists }) => {
   return (
     <Container>
-      <div className='grid grid-cols-2 px-5 gap-4'>
+      <div className='grid grid-cols-1 gap-4 px-3 sm:grid-cols-2 sm:px-5'>
         <div>
           <Heading>Top result</Heading>
           <TopResults data={topResults[0]} />

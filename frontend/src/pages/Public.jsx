@@ -1,70 +1,84 @@
-import React, { useState, useEffect, lazy } from 'react'
+import { useEffect, useState, lazy } from 'react'
 import { useParams } from 'react-router-dom'
-import { songDetails, lyrics } from '../api/apiMethods'
+import { songDetails } from '../api/apiMethods'
 import TsParticles from '../components/public/TsParticles'
 import useRQGlobalState from '../utils/useRQGlobalState'
+
 const Playback = lazy(() => import('../components/dashboard/playback/Playback'))
 import ArtistsScreen from '../components/dashboard/artistsScreen/ArtistsScreen'
 
 const Public = () => {
-  let { id } = useParams()
-  const [currentSong, setCurrentSong] = useRQGlobalState('currentSong', null)
-  const [currentLyrics, setCurrentLyrics] = useState(null)
-  const [playbackDetails, setPlaybackDetails] =
-    useRQGlobalState('playbackQueue')
-
-  async function getData() {
-    if (id) {
-      const response = await songDetails(id)
-      setCurrentSong(response?.data[0])
-      setPlaybackDetails([response?.data[0]])
-
-      if (currentSong?.data) {
-        const songName = currentSong?.data?.name?.replaceAll(' ', '+')
-        const artistName = currentSong?.data?.primaryArtists
-          ?.split(',')[0]
-          ?.replaceAll(' ', '+')
-        const getLyrics = await lyrics(songName, artistName)
-        setCurrentLyrics(getLyrics)
-      }
-    }
-  }
+  const { id } = useParams()
+  const [, setCurrentSong] = useRQGlobalState('currentSong', null)
+  const [, setPlaybackDetails] = useRQGlobalState('playbackQueue')
+  const [song, setSong] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getData()
+    let cancelled = false
+
+    async function loadSong() {
+      setLoading(true)
+      setSong(null)
+      try {
+        const response = await songDetails(id)
+        const nextSong = response?.data?.[0]
+        if (!nextSong || cancelled) return
+
+        setSong(nextSong)
+        setCurrentSong(nextSong)
+        setPlaybackDetails([nextSong])
+
+      } catch (error) {
+        console.error('Unable to load public song:', error)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    if (id) loadSong()
+    return () => {
+      cancelled = true
+    }
   }, [id])
 
   return (
-    <div className='w-screen max-h-[100vh] overflow-hidden grid grid-col-2'>
+    <main className='relative min-h-screen w-full overflow-x-hidden bg-[#0f0f0f] pb-8 text-white'>
       <TsParticles />
-      {currentSong && (
-        <div className='grid grid-cols-2 w-screen justify-between pt-20'>
-          <div className='flex justify-center'>
-            <div>
-              <img
-                src={currentSong?.data?.image[2]?.link}
-                className='relative justify-center flex z-2 w-96 rounded-xl'
-                alt=''
-              />
-              <h1 className='relative z-2 font-bold text-2xl justify-center flex mt-5'>
-                {currentSong?.data?.name}
-              </h1>
-              <h1 className='font-semibold text-sm opacity-80 justify-center flex mt-1'>
-                {currentSong?.data?.primaryArtists}
-              </h1>
-            </div>
-          </div>
-          <div className='flex w-full justify-center'>
-            <div className='w-[380px] overflow-y-scroll'>
-              <ArtistsScreen isPublic='true' />
-            </div>
-          </div>
+      {loading && (
+        <div className='relative z-10 flex min-h-[70vh] items-center justify-center'>
+          Loading song...
         </div>
       )}
-      <div className='mt-5' />
-      <Playback isPublic='true' />
-      <div className='flex gap-2 w-full justify-center mt-40' />
-    </div>
+      {!loading && song && (
+        <div className='relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 pb-8 pt-16 sm:px-6 sm:pt-20 lg:grid-cols-2 lg:gap-12'>
+          <section className='flex min-w-0 flex-col items-center justify-center'>
+            <img
+              src={song.image?.[2]?.link}
+              alt={song.name || 'Song cover'}
+              className='aspect-square w-full max-w-sm rounded-2xl object-cover shadow-2xl'
+            />
+            <h1 className='mt-6 break-words text-center text-2xl font-bold sm:text-3xl'>
+              {song.name}
+            </h1>
+            <p className='mt-2 text-center text-sm opacity-70'>
+              {song.primaryArtists}
+            </p>
+          </section>
+          <section className='min-w-0 overflow-hidden rounded-2xl bg-white/5'>
+            <ArtistsScreen isPublic='true' />
+          </section>
+          <section className='col-span-1 min-w-0 lg:col-span-2'>
+            <Playback isPublic='true' />
+          </section>
+        </div>
+      )}
+      {!loading && !song && (
+        <div className='relative z-10 flex min-h-[70vh] items-center justify-center'>
+          Song unavailable.
+        </div>
+      )}
+    </main>
   )
 }
 

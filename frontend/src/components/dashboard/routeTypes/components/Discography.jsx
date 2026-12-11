@@ -86,7 +86,7 @@ const Discography = () => {
 
   return (
     <AnimatePresence>
-      <div className='flex ml-10 mt-20 gap-2'>
+      <div className='flex flex-wrap gap-2 px-4 pt-20 sm:px-6'>
         {data?.data?.slice(1, 3).map((category) => (
           <h1
             className={
@@ -108,7 +108,7 @@ const Discography = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className='mx-5 mt-5'
+            className='mx-3 mt-5 min-w-0 sm:mx-5'
           >
             {selectedMenuData?.data?.latest && (
               <SongList
@@ -124,18 +124,18 @@ const Discography = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className='mx-5 mt-5'
+            className='mx-3 mt-5 min-w-0 sm:mx-5'
           >
             {selectedMenuData?.data?.latest?.results?.map((song, index) => (
               <div className='my-10' key={index}>
-                <div className='mb-5 mt-14 grid grid-cols-4'>
+                <div className='mb-5 mt-8 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-[144px_minmax(0,1fr)]'>
                   <img
                     src={song?.image[2]?.link}
-                    className='ml-10 w-36 rounded-md'
+                    className='h-36 w-36 rounded-md object-cover'
                     alt=''
                   />
-                  <div className='ml-5 col-span-3'>
-                    <h1 className='flex text-3xl font-bold'>{song?.name}</h1>
+                  <div className='min-w-0 sm:ml-5'>
+                    <h1 className='break-words text-2xl font-bold sm:text-3xl'>{song?.name}</h1>
                     <h1 className='flex text-sm mt-2 font-medium opacity-60'>
                       Single &#128900; {song?.year}
                     </h1>
@@ -149,19 +149,19 @@ const Discography = () => {
                   </div>
                 </div>
                 <div className='mx-5'>
-                  <div className='mx-5 opacity-80 text-sm flex justify-between'>
+                  <div className='mx-2 flex items-center justify-between text-sm opacity-80 sm:mx-5'>
                     <div className='flex gap-6'>
                       <i>#</i>
                       <h1>Title</h1>
                     </div>
-                    <div className='ml-40 mr-1'>
+                    <div className='hidden sm:block sm:ml-10 md:ml-20'>
                       <h1>{song?.album?.name ? 'Album' : 'Single'}</h1>
                     </div>
-                    <h1 className='mr-7'>
+                    <h1 className='mr-2 sm:mr-7'>
                       <FaRegClock size={15} />
                     </h1>
                   </div>
-                  <hr className={'mx-5 mr-5 opacity-20 my-2'} />
+                  <hr className='mx-2 my-2 opacity-20 sm:mx-5' />
                   <Song
                     menu='search'
                     songData={song}

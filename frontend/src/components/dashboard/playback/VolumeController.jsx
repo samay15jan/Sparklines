@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import styled from 'styled-components'
 import tw from 'twin.macro'
-import useRQGlobalState from '../../../utils/useRQGlobalState'
+import usePlayerElement from '../../../utils/playerElement'
 import { SlVolumeOff, SlVolume1, SlVolume2 } from 'react-icons/sl'
 import { FaExpandAlt } from 'react-icons/fa'
 
@@ -55,7 +55,7 @@ const SeekingBar = styled.input`
 `
 
 const VolumeController = ({ isPublic }) => {
-  const [playerRef] = useRQGlobalState('playerRef', null)
+  const audio = usePlayerElement()
   const [currentVolume, setVolume] = useState(100)
 
   return (
@@ -78,9 +78,9 @@ const VolumeController = ({ isPublic }) => {
         max='100'
         value={currentVolume}
         onChange={(e) => {
-          if (playerRef) {
-            playerRef.data.volume = parseFloat(e.target.value / 100).toFixed(1)
-            const volume = playerRef.data.volume * 100
+          if (audio) {
+            audio.volume = parseFloat(e.target.value / 100).toFixed(1)
+            const volume = audio.volume * 100
             setVolume(volume)
           }
         }}

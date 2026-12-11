@@ -118,7 +118,7 @@ const Artist = () => {
           }
         >
           {detailsData?.data && (
-            <div className='relative pt-20 ml-5'>
+            <div className='relative px-4 pb-8 lg:pb-0 pt-16 lg:pt-20 sm:px-6 lg:px-8'>
               <Header
                 data={detailsData?.data}
                 image={detailsData?.data?.image[2]?.link}
@@ -127,7 +127,7 @@ const Artist = () => {
                 verfied={detailsData?.data?.isVerified}
                 dominantColor={(color) => setDominantColor(color)}
               />
-              <div className='flex gap-4'>
+              <div className='flex flex-wrap gap-4 relative'>
                 <PlayIcon />
                 <Options
                   id={detailsData?.data?.id}

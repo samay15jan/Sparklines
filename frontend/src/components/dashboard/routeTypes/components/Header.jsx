@@ -38,20 +38,20 @@ const Header = ({
   return (
     <div>
       {data && (
-        <div className='flex pb-2'>
+        <div className='flex flex-col gap-4 pb-0 lg:pb-4 sm:flex-row sm:items-end sm:gap-6'>
           {image && (
             <img
               className={
                 type
-                  ? 'drop-shadow-md w-48 h-48 rounded-lg'
-                  : 'drop-shadow-md w-48 h-48 rounded-full'
+                  ? 'h-40 w-40 shrink-0 rounded-lg object-cover drop-shadow-md sm:h-48 sm:w-48'
+                  : 'h-40 w-40 shrink-0 rounded-full object-cover drop-shadow-md sm:h-48 sm:w-48'
               }
               src={image}
               style={{ boxShadow: `0 0 50px 10px rgba(0,0,0, 0.4)` }}
             />
           )}
 
-          <div className='relative z-1 ml-6 mt-12'>
+          <div className='relative z-1 min-w-0 sm:ml-2 sm:mt-12'>
             {type && (
               <div className='text-sm font-medium my-1 drop-shadow-md'>
                 {type}
@@ -68,7 +68,7 @@ const Header = ({
             )}
 
             {name && (
-              <div className='flex text-6xl font-extrabold drop-shadow-2xl gap-4'>
+              <div className='flex break-words text-3xl font-extrabold drop-shadow-2xl sm:text-5xl lg:text-6xl'>
                 {trimTextToLetters(name, 16)}
               </div>
             )}

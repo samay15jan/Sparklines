@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import tw from 'twin.macro'
-import useRQGlobalState from '../../../utils/useRQGlobalState'
+import usePlayerElement from '../../../utils/playerElement'
 
 const Container = styled.div`
   ${tw`flex w-full items-center gap-2 lg:gap-3`}
@@ -88,8 +88,7 @@ const SeekingBar = styled.input`
 `
 
 const Seekbar = ({ showTimes = false, alwaysShowThumb = false }) => {
-  const [playerRef] = useRQGlobalState('playerRef', null)
-  const audio = playerRef?.data
+  const audio = usePlayerElement()
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
 
@@ -129,7 +128,7 @@ const Seekbar = ({ showTimes = false, alwaysShowThumb = false }) => {
 
   return (
     <>
-      {playerRef && (
+      {audio && (
         <Container>
           <TimeLabel show={showTimes}>{formatTime(currentTime)}</TimeLabel>
 

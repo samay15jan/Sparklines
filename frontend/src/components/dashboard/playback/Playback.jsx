@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom'
 import useRQGlobalState from '../../../utils/useRQGlobalState'
 import { artistSongs, recommendedSongs } from '../../../api/apiMethods'
 import { pushHistory } from '../../../utils/playbackHistory'
+import { clearPlayerElement, setPlayerElement } from '../../../utils/playerElement'
 const AudioDetails = lazy(() => import('./AudioDetails'))
 const AudioVisualizer = lazy(() => import('./AudioVisualizer'))
 const AudioController = lazy(() => import('./AudioController'))
@@ -20,11 +21,16 @@ const SubContainer = styled.div`
 
 const Player = () => {
   const audioRef = useRef()
-  const [, setPlayerRef] = useRQGlobalState('playerRef', null)
   const [playbackDetails, setPlaybackDetails] =
     useRQGlobalState('playbackQueue')
   const [currentSong, setCurrentSong] = useRQGlobalState('currentSong', null)
-  const [id, setId] = useRQGlobalState('currentId', currentSong?.data?.id)
+  const [id, setId] = useRQGlobalState(
+    'currentId',
+    currentSong?.data?.id ?? null
+  )
+  const pauseRestoredSong = useRef(
+    Boolean(currentSong?.data?.id || playbackDetails?.data?.length)
+  )
   const location = useLocation()
   let currentPath = location.pathname
 
@@ -37,8 +43,16 @@ const Player = () => {
   }, [currentSong, id])
 
   useEffect(() => {
-    setPlayerRef(audioRef?.current)
-  }, [audioRef?.current])
+    const audio = audioRef.current
+    if (!audio) return
+    setPlayerElement(audio)
+    return () => {
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+      clearPlayerElement(audio)
+    }
+  }, [])
 
   useEffect(() => {
     if (!playbackDetails?.isPending && playbackDetails?.data != null) {
@@ -46,6 +60,25 @@ const Player = () => {
       setCurrentSong(playbackDetails?.data[0])
     }
   }, [playbackDetails?.isPending, playbackDetails?.data])
+
+  useEffect(() => {
+    if (!currentSong?.data || playbackDetails?.data?.length) return
+    setPlaybackDetails([currentSong.data])
+  }, [currentSong?.data?.id, playbackDetails?.data])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    const source = currentSong?.data?.downloadUrl?.[4]?.link
+    if (!audio || !source) return
+
+    if (pauseRestoredSong.current) {
+      pauseRestoredSong.current = false
+      audio.pause()
+      return
+    }
+
+    audio.play().catch(() => {})
+  }, [currentSong?.data?.id, currentSong?.data?.downloadUrl?.[4]?.link])
 
   // Handle Queue
   useEffect(() => {
@@ -97,13 +130,11 @@ const Player = () => {
 
   return (
     <>
-      {currentSong?.data?.downloadUrl && (
-        <audio
-          ref={audioRef}
-          autoPlay
-          src={currentSong?.data?.downloadUrl[4]?.link}
-        ></audio>
-      )}
+      <audio
+        ref={audioRef}
+        src={currentSong?.data?.downloadUrl?.[4]?.link || undefined}
+        preload='metadata'
+      />
     </>
   )
 }
@@ -114,8 +145,8 @@ const Playback = ({ isPublic, onOpenArtistsPanel }) => {
 
   // Set Webpage Title
   useDocumentTitle(
-    currentSong
-      ? `${currentSong?.data?.name || 'unknown'} - ${currentSong?.data?.primaryArtists || 'unknown'}`
+    currentSong?.data?.name
+      ? `${currentSong.data.name} - ${currentSong.data.primaryArtists || 'Sparklines'}`
       : 'Sparklines - A music streaming platform'
   )
 
@@ -168,7 +199,7 @@ const Playback = ({ isPublic, onOpenArtistsPanel }) => {
         </div>
       )}
       {isPublic && (
-        <div className='relative z-10 flex mt-10 ml-20 mr-40 justify-between'>
+        <div className='relative z-10 mt-6 flex flex-wrap items-center justify-center gap-4 px-4 sm:mt-10'>
           <AudioController />
           <MenuButtons isPublic='true' />
           <VolumeController isPublic='true' />

@@ -21,12 +21,13 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import useRQGlobalState from '../../../utils/useRQGlobalState'
 import { pushHistory } from '../../../utils/playbackHistory'
+import usePlayerElement from '../../../utils/playerElement'
 
 const QueueScreen = ({ showMenu, handleMenu, isPublic }) => {
   const [playbackDetails, setPlaybackDetails] =
     useRQGlobalState('playbackQueue')
   const queueList = playbackDetails?.data
-  if (!queueList || !queueList[1]) return
+  if (!queueList?.length) return null
 
   const artist = queueList[0]?.primaryArtists?.split(',').slice(0, 1)
   const artistId = queueList[0]?.primaryArtistsId
@@ -41,11 +42,15 @@ const QueueScreen = ({ showMenu, handleMenu, isPublic }) => {
     })
   )
 
-  const getTaskPos = (id) => queueList?.findIndex((task) => task.id === id)
+  const getItemId = (song, index) =>
+    song?.id || `${song?.name || 'queue-item'}-${index}`
+  const sortableItems = queueList.map(getItemId)
+  const getTaskPos = (id) =>
+    queueList.findIndex((task, index) => getItemId(task, index) === id)
 
   function handleDragEnd(event) {
     const { active, over } = event
-    if (active.id !== over.id) {
+    if (over && active.id !== over.id) {
       setPlaybackDetails((queueList) => {
         const oldIndex = getTaskPos(active.id)
         const newIndex = getTaskPos(over.id)
@@ -75,7 +80,7 @@ const QueueScreen = ({ showMenu, handleMenu, isPublic }) => {
             queueData={queueList}
             artists={queueList[0]?.primaryArtists}
             artistsIds={queueList[0]?.primaryArtistsId}
-            image={queueList[0].image[1]?.link}
+            image={queueList[0]?.image?.[1]?.link}
             id={queueList[0]?.id}
             name={queueList[0]?.name}
             handleMenu={handleMenu}
@@ -83,33 +88,35 @@ const QueueScreen = ({ showMenu, handleMenu, isPublic }) => {
         </div>
       )}
 
-      <h1 className='relative z-2 flex text-md font-semibold my-2 ml-4'>
+      <div className='relative z-2 flex text-md font-semibold my-2 ml-4'>
         Next from:
-        <h1
+        <button
+          type='button'
           className='ml-1 hover:underline cursor-pointer'
           onClick={() => handleMenu('artist', artistId)}
         >
           {artist}
-        </h1>
-      </h1>
+        </button>
+      </div>
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
       >
         <SortableContext
-          items={queueList}
+          items={sortableItems.slice(1)}
           strategy={verticalListSortingStrategy}
         >
           <div className={isPublic && 'max-h-[50vh] overflow-y-scroll'}>
-            {queueList?.slice(1)?.map((song) => (
-              <div className='my-1' key={song?.id}>
+            {queueList.slice(1).map((song, index) => (
+              <div className='my-1' key={getItemId(song, index + 1)}>
                 <QueueList
                   queueData={queueList}
                   artists={song?.primaryArtists}
                   artistsIds={song?.primaryArtistsId}
-                  image={song?.image[1]?.link}
+                  image={song?.image?.[1]?.link}
                   id={song?.id}
+                  sortableId={getItemId(song, index + 1)}
                   name={song?.name}
                   handleMenu={handleMenu}
                 />
@@ -129,13 +136,16 @@ const QueueList = ({
   artistsIds,
   image,
   id,
+  sortableId,
   name,
   handleMenu,
 }) => {
-  const [playerRef] = useRQGlobalState('playerRef', null)
+  const audio = usePlayerElement()
   const [playbackDetails, setPlaybackDetails] =
     useRQGlobalState('playbackQueue')
-  const { attributes, listeners, setNodeRef, transform } = useSortable({ id })
+  const { attributes, listeners, setNodeRef, transform } = useSortable({
+    id: sortableId || id || name || 'queue-item',
+  })
   const [showPlay, setPlay] = useState(false)
   const artist = artists?.split(',').slice(0, 1)
   const artistId = artistsIds?.replaceAll(' ', '').split(',')
@@ -210,12 +220,12 @@ const QueueList = ({
 
   // Pause Song
   function pauseSong() {
-    if (!playerRef?.data) return
-    if (playerRef.data.paused) {
-      playerRef.data.play()
+    if (!audio) return
+    if (audio.paused) {
+      audio.play().catch(() => {})
       setPlay(true)
     } else {
-      playerRef.data.pause()
+      audio.pause()
       setPlay(false)
     }
   }

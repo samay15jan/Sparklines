@@ -70,10 +70,10 @@ const Track = () => {
           }
         >
           {songData?.data && (
-            <div className='relative pt-24 ml-5'>
+            <div className='relative px-4 pb-4 pt-24 sm:px-6 lg:px-8'>
               <Header
                 data={songData}
-                image={songData.data[0]?.image[2].link}
+                image={songData.data[0]?.image?.[2]?.link}
                 type='Single'
                 name={songData.data[0]?.name}
                 artistName={artistNames(songData.data[0]?.primaryArtists)}

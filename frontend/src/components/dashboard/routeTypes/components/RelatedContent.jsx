@@ -7,13 +7,13 @@ const RelatedContent = ({ relatedSongs, heading, artistName }) => {
   const { id } = useParams()
 
   return (
-    <div className='mx-5 my-10'>
-      <div className='flex mt-5 justify-between'>
-        <h1 className='text-2xl font-bold'>
+    <div className='mx-4 my-8 min-w-0 sm:mx-5 sm:my-10'>
+      <div className='mt-5 flex flex-wrap items-center justify-between gap-2'>
+        <h1 className='text-xl font-bold sm:text-2xl'>
           {heading ? heading : 'More from ' + artistName || 'this artist'}
         </h1>
         <h1
-          className='mt-2 font-bold text-sm opacity-50 hover:opacity-60 hover:underline cursor-pointer'
+          className='mt-2 shrink-0 cursor-pointer text-sm font-bold opacity-50 hover:opacity-60 hover:underline'
           onClick={() => navigate(`/dashboard/artist/${id}/discography`)}
         >
           See discography

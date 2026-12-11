@@ -59,8 +59,8 @@ const Player = ({ apiResponse }) => {
   }
 
   useDocumentTitle(
-    songDetails && play
-      ? `${songName || 'unknown'} - ${artistName || 'unknown'}`
+    songDetails?.data?.[0]?.name && play
+      ? `${songName} - ${artistName || 'Sparklines'}`
       : 'Sparklines - A music streaming platform'
   )
 

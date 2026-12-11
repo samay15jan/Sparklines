@@ -66,7 +66,7 @@ const MobileNowPlaying = ({
   const artists = songData?.primaryArtists?.split(',').slice(0, 2) || []
   const artistIds =
     songData?.primaryArtistsId?.replaceAll(' ', '').split(',') || []
-  const url = `https://sparklines.vercel.app/public/${songData?.id}`
+  const url = `https://sparklines.samay15jan.com/public/${songData?.id}`
   const upcoming = queueData?.slice(1) || []
   const lyricLines = lyricsData?.data?.lyrics
     ? parseLyrics(lyricsData.data.lyrics)

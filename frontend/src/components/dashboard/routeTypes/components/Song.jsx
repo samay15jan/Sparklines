@@ -38,9 +38,9 @@ const Song = ({
   }
 
   return (
-    <div className={menu === 'search' ? '' : 'ml-7 mr-9'}>
+    <div className={menu === 'search' ? 'min-w-0' : 'mx-1 min-w-0 sm:ml-7 sm:mr-9'}>
       <div
-        className='hover:bg-[#353535] hover:cursor-pointer relative rounded-md py-2 px-5 pr-8 grid grid-cols-5 justify-between'
+        className='relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center justify-between gap-2 rounded-md px-2 py-2 hover:cursor-pointer hover:bg-[#353535] sm:grid-cols-5 sm:gap-0 sm:px-5 sm:pr-8'
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
         onClick={() => handleClick(songData?.id || id)}
@@ -48,8 +48,8 @@ const Song = ({
         <div
           className={
             menu === 'search' || menu === 'liked'
-              ? 'flex gap-4 col-span-3'
-              : 'flex gap-4 col-span-4'
+              ? 'col-span-1 flex min-w-0 items-center gap-2 sm:col-span-3 sm:gap-4'
+              : 'col-span-1 flex min-w-0 items-center gap-2 sm:col-span-4 sm:gap-4'
           }
         >
           <h1
@@ -68,7 +68,7 @@ const Song = ({
           <div className='flex text-sm'>
             {type && (
               <img
-                className='w-10 mr-3 rounded-sm'
+                className='mr-1 h-10 w-10 shrink-0 rounded-sm object-cover sm:mr-3'
                 src={
                   type === 'liked' || type === 'customPlaylists'
                     ? songData?.image
@@ -76,10 +76,12 @@ const Song = ({
                 }
               />
             )}
-            <div>
+            <div className='min-w-0'>
               <h1
                 className={
-                  type === 'artist' ? 'text-[16px] font-medium' : 'font-bold'
+                  type === 'artist'
+                    ? 'truncate text-[16px] font-medium'
+                    : 'truncate font-bold'
                 }
               >
                 {songData?.name || name || 'Unknown'}
@@ -105,16 +107,15 @@ const Song = ({
         <div
           className={
             menu === 'search' || menu === 'liked'
-              ? 'flex justify-between col-span-2'
-              : 'absolute right-8'
+              ? 'col-span-1 flex min-w-0 items-center justify-end gap-2 sm:col-span-2 sm:justify-between'
+              : 'col-span-1 flex justify-end sm:absolute sm:right-8'
           }
         >
-          {menu === 'search' ||
-            (menu === 'liked' && (
-              <h1 className='mt-3 text-sm font-medium opacity-80'>
-                {songData?.album?.name || songData?.album}
-              </h1>
-            ))}
+          {(menu === 'search' || menu === 'liked') && (
+            <h1 className='hidden truncate pt-3 text-sm font-medium opacity-80 sm:block'>
+              {songData?.album?.name || songData?.album}
+            </h1>
+          )}
           <h1 className='pt-2 font-medium p-2 text-sm opacity-80'>
             {type != 'discography' && type != 'customPlaylists'
               ? formatTime(songData?.duration) || time || '0:00'

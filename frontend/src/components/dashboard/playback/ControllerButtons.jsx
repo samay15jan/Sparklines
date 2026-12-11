@@ -8,6 +8,7 @@ import {
   FaBackwardStep,
 } from 'react-icons/fa6'
 import useRQGlobalState from '../../../utils/useRQGlobalState'
+import usePlayerElement from '../../../utils/playerElement'
 import { pushHistory, popHistory } from '../../../utils/playbackHistory'
 
 // Hover-only accent. It is wrapped in a hover media query so a tap on a touch
@@ -49,12 +50,11 @@ function shuffleItems(array) {
  *  - 'sheet'   large previous / play / next for the mobile Now Playing sheet
  */
 const ControllerButtons = ({ variant = 'default' }) => {
-  const [playerRef] = useRQGlobalState('playerRef', null)
+  const audio = usePlayerElement()
   const [playbackDetails, setPlaybackDetails] =
     useRQGlobalState('playbackQueue')
   const [playing, setPlaying] = useState(false)
   const [isLooping, setLooping] = useState(false)
-  const audio = playerRef?.data
   const queue = playbackDetails?.data
 
   // Mirror the real <audio> state, whoever changed it.

@@ -15,26 +15,26 @@ const SongList = ({
   menu,
 }) => {
   return (
-    <div className={menu === 'search' ? 'mt-10' : 'mt-28'}>
+    <div className={menu === 'search' ? 'mt-6 sm:mt-10' : 'mt-14 sm:mt-28'}>
       {type != 'artist' && (
         <>
           <div
             className={
               menu === 'search'
-                ? 'mx-5 opacity-80 text-sm flex justify-between'
-                : 'ml-12 mr-20 opacity-80 text-sm flex justify-between'
+                ? 'mx-3 flex justify-between text-sm opacity-80 sm:mx-5'
+                : 'mx-3 flex justify-between text-sm opacity-80 sm:ml-12 sm:mr-20'
             }
           >
             <div className='flex gap-6'>
               <i>#</i>
               <h1>Title</h1>
             </div>
-            {menu === 'search' ||
-              (menu === 'liked' && (
-                <div className={type != 'discography' ? 'ml-40' : 'mr-8'}>
-                  <h1>{type != 'discography' ? 'Album' : 'Total'}</h1>
+            {(menu === 'search' || menu === 'liked') &&
+              type !== 'discography' && (
+                <div className='hidden sm:block sm:ml-10 md:ml-20'>
+                  <h1>Album</h1>
                 </div>
-              ))}
+              )}
             {type != 'discography' && (
               <h1 className={menu === 'search' && 'mr-7'}>
                 <FaRegClock size={15} />
@@ -44,8 +44,8 @@ const SongList = ({
           <hr
             className={
               menu === 'search'
-                ? 'opacity-20 my-2'
-                : 'ml-8 mr-16 opacity-20 my-2'
+                ? 'my-2 opacity-20'
+                : 'mx-3 my-2 opacity-20 sm:mx-8 sm:mr-16'
             }
           />
         </>
@@ -57,7 +57,7 @@ const SongList = ({
           )}
           {songs &&
             songs.map((songData, index) => (
-              <div key={index}>
+              <div key={songData?.id || `${songData?.name || 'song'}-${index}`}>
                 <Song
                   menu={menu}
                   songData={songData}

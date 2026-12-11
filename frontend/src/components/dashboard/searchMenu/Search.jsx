@@ -1,4 +1,4 @@
-import { lazy, useEffect, useState } from 'react'
+import { lazy, useCallback, useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
@@ -18,6 +18,7 @@ const Search = () => {
     { id: 5, name: 'albums', page: 1, data: null, isLastPage: false },
   ])
   const [searchText, setSearchText] = useState()
+  const handleSearchText = useCallback((text) => setSearchText(text), [])
   const [selectedMenu, setSelectedMenu] = useState(1)
   const location = useLocation()
   const currentPath = location.pathname
@@ -44,10 +45,12 @@ const Search = () => {
   }, [query])
 
   useEffect(() => {
-    selectedMenu === 1 && getData()
-    selectedMenu != 1 &&
-      updateCategory(selectedMenu, { data: null }) &&
-      getSpecificData()
+    if (!searchText?.trim()) return
+    if (selectedMenu === 1) getData()
+    else {
+      updateCategory(selectedMenu, { data: null, page: 1, isLastPage: false })
+      getSpecificData(true)
+    }
   }, [searchText, selectedMenu])
 
   useEffect(() => {
@@ -59,7 +62,7 @@ const Search = () => {
     updateCategory(selectedMenu, { data: response?.data }) // Updating searchAll data
   }
 
-  async function getSpecificData() {
+  async function getSpecificData(reset = false) {
     const selectedCategory = data.find(
       (category) => category.id === selectedMenu
     )
@@ -70,7 +73,7 @@ const Search = () => {
     )
     if (response?.data) {
       const newData = {
-        results: selectedCategory.data
+        results: !reset && selectedCategory.data
           ? [
               ...(selectedCategory?.data?.results || []),
               ...(response?.data?.results || []),
@@ -92,17 +95,17 @@ const Search = () => {
   return (
     <AnimatePresence>
       <motion.div
-        className='p-5 mt-12'
+        className='mt-4 w-full min-w-0 px-3 py-4 sm:mt-12 sm:px-5 sm:py-5'
         key='search'
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2 }}
       >
-        <div className='relative flex'>
-          <Input SearchText={(text) => setSearchText(text)} />
+        <div className='relative flex w-full min-w-0'>
+          <Input SearchText={handleSearchText} />
         </div>
 
-        <div className='flex mt-6 gap-2'>
+        <div className='mt-6 flex w-full gap-2 overflow-x-auto pb-2'>
           {data.map((category) => (
             <h1
               className={
@@ -138,7 +141,7 @@ const Search = () => {
                     songs={searchData?.data?.results}
                   />
                 )}
-                <div className='ml-20'>
+                <div className='w-full min-w-0'>
                   {selectedMenu === 3 && (
                     <Artists data={searchData?.data?.results} />
                   )}

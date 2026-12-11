@@ -45,15 +45,22 @@ const Languages = () => {
   const handleClick = async () => {
     try {
       const userId = localStorage.getItem('userId')
-      if (selectedLang.length < 0) {
+      if (selectedLang.length === 0) {
         setResponse('Select atleast one language')
+        return
       }
       const data = { languages: selectedLang, userId: userId }
       const language = await addLanguages(data)
-      if (language) {
-        localStorage.setItem('languages', language)
+      if (language && !language.error) {
+        const savedLanguages = Array.isArray(language)
+          ? language.join(',')
+          : Array.isArray(language.languages)
+            ? language.languages.join(',')
+            : selectedLang.join(',')
+        localStorage.setItem('languages', savedLanguages)
       } else {
         setResponse('Failed!')
+        return
       }
       navigate('/dashboard')
     } catch (error) {

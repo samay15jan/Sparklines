@@ -34,7 +34,7 @@ const Artists = ({ data, isArtistPage }) => {
       className={
         isArtistPage
           ? 'overflow-x-scroll my-2 flex px-7 hover:rounded-xl'
-          : 'grid grid-cols-3 p-5 '
+          : 'grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 sm:gap-4 sm:p-5'
       }
     >
       {data &&
@@ -42,13 +42,21 @@ const Artists = ({ data, isArtistPage }) => {
           <SubContainer
             key={index}
             id={artist?.id}
-            className='w-1/2'
+            className={
+              isArtistPage
+                ? 'w-40 shrink-0 sm:w-52'
+                : 'w-full min-w-0'
+            }
             onMouseDown={() => handleMenu(artist?.id)}
           >
             <Image
-              className={isArtistPage ? 'ml-3 flex align-center w-44' : 'w-52'}
+              className={
+                isArtistPage
+                  ? 'mx-auto mt-3 aspect-square w-36 object-cover sm:w-44'
+                  : 'mx-auto mt-3 aspect-square w-full max-w-52 object-cover'
+              }
               src={
-                artist?.image[2]?.link ||
+                artist?.image?.[2]?.link ||
                 'https://www.jiosaavn.com/_i/3.0/artist-default-music.png'
               }
               alt={artist?.title + "'s Image"}

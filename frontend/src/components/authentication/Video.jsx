@@ -192,9 +192,9 @@ const Character = () => {
 
 useGLTF.preload(MODEL)
 
-const Video = () => {
+const Video = ({ className }) => {
   return (
-    <ModelContainer>
+    <ModelContainer className={className}>
       <Canvas
         camera={{ position: [10, 4, 2], fov: 25 }}
         gl={{ antialias: true, alpha: true }}

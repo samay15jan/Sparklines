@@ -78,6 +78,7 @@ const Auth = ({ data }) => {
         const loggedInUser = await login(userData)
         if (loggedInUser.status === 'SUCCESS') {
           setResponse(loggedInUser.message)
+          setDataLocally(loggedInUser.data)
           data(loggedInUser.data)
         } else {
           setResponse(loggedInUser.error)
@@ -112,11 +113,16 @@ const Auth = ({ data }) => {
   }
 
   const setDataLocally = (data) => {
-    localStorage.setItem('userId', data.userId)
-    localStorage.setItem('email', data.email)
-    localStorage.setItem('username', data.username)
-    localStorage.setItem('profilePic', data.profilePic)
-    localStorage.setItem('languages', data.languages)
+    localStorage.setItem('userId', data?.userId || '')
+    localStorage.setItem('email', data?.email || '')
+    localStorage.setItem('username', data?.username || '')
+    localStorage.setItem('profilePic', data?.profilePic || '')
+    localStorage.setItem(
+      'languages',
+      Array.isArray(data?.languages)
+        ? data.languages.join(',')
+        : data?.languages || ''
+    )
   }
 
   return (

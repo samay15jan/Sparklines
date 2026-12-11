@@ -19,7 +19,7 @@ const SubHeading = styled.div`
   ${tw`text-lg font-bold opacity-50`}
 `
 const Image = styled.img`
-  ${tw`rounded-full w-28`}
+  ${tw`mx-auto aspect-square w-24 rounded-full object-cover sm:mx-0 sm:w-28`}
 `
 
 const TopResults = ({ data }) => {
@@ -39,8 +39,8 @@ const TopResults = ({ data }) => {
     >
       <Image
         src={
-          data?.image[2]?.link ||
-          data?.image[1]?.link ||
+          data?.image?.[2]?.link ||
+          data?.image?.[1]?.link ||
           'https://www.jiosaavn.com/_i/3.0/artist-default-music.png'
         }
         alt={data?.title + "'s Image"}

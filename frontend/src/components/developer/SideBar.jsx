@@ -1,15 +1,13 @@
 import styled from 'styled-components'
 import tw from 'twin.macro'
 import { RiAiGenerate } from 'react-icons/ri'
-import { LiaCampgroundSolid } from 'react-icons/lia'
 import { SlDocs } from 'react-icons/sl'
-import { IoSettingsOutline } from 'react-icons/io5'
 import { NavLink } from 'react-router-dom'
 const Menu = styled.ul`
-  ${tw`h-20 text-xl font-medium p-5 pt-10 h-screen`}
+  ${tw`flex h-auto gap-1 overflow-x-auto p-3 text-sm font-medium lg:h-screen lg:flex-col lg:gap-2 lg:p-5 lg:pt-10 lg:text-xl`}
 `
 const Tab = styled.div`
-  ${tw`flex p-2`}
+  ${tw`flex min-w-max items-center gap-2 rounded-lg p-2 hover:bg-white/10`}
 `
 
 const SideBar = ({ activeMenu }) => {
@@ -20,19 +18,9 @@ const SideBar = ({ activeMenu }) => {
       icon: <RiAiGenerate />,
     },
     {
-      path: '/developer/playground',
-      name: 'Playground',
-      icon: <LiaCampgroundSolid />,
-    },
-    {
       path: '/developer/docs',
       name: 'Docs',
       icon: <SlDocs />,
-    },
-    {
-      path: '/developer/settings',
-      name: 'Settings',
-      icon: <IoSettingsOutline />,
     },
   ]
 
@@ -43,6 +31,7 @@ const SideBar = ({ activeMenu }) => {
           to={item.path}
           key={index}
           onClick={() => activeMenu(item.path)}
+          className='shrink-0'
         >
           <Tab>
             {item.icon}

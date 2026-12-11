@@ -24,7 +24,7 @@ const RecentlyPlayed = () => {
         }
       >
         {data?.data && (
-          <div className='relative pt-20 ml-5 pb-5'>
+          <div className='relative px-4 pb-5 pt-20 sm:px-6 lg:px-8'>
             <Header
               data={data?.data}
               image='https://res.cloudinary.com/sparklines/image/upload/c_fill,h_500,w_500/ixnkxiirpxnr9u3sb9cl?_a=BAMAGSRg0'

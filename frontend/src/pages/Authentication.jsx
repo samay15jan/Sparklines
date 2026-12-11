@@ -14,7 +14,7 @@ const Container = styled.div`
   ${tw`flex justify-center`}
 `
 const SubContainer = styled.div`
-  ${tw`w-2/3 min-h-screen items-center grid grid-cols-1 justify-center`}
+  ${tw`grid min-h-dvh w-full max-w-xl grid-cols-1 items-center justify-center px-5 py-10 md:w-2/3 md:px-0`}
 `
 
 // styles for the form when the dark theme is picked on the landing page
@@ -30,7 +30,7 @@ const Authentication = () => {
 
   return (
     <div
-      className={`lg:grid lg:grid-cols-2 w-screen h-screen overflow-hidden ${
+      className={`grid min-h-dvh w-full grid-cols-1 lg:grid-cols-2 lg:overflow-hidden ${
         dark ? darkStyles : 'bg-white text-black'
       }`}
     >
@@ -51,7 +51,7 @@ const Authentication = () => {
           )}
         </SubContainer>
       </Container>
-      <Video />
+      <Video className='hidden lg:block' />
     </div>
   )
 }
