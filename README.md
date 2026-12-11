@@ -36,9 +36,39 @@ Here're some of the project's best features:
 - Many more: Queue, lyrics, Downloads and what not.
 - TUI Version Available.
 
+### Deploy with Docker Compose
+
+The root Compose file builds the web frontend and API, and starts MongoDB with a persistent volume.
+The frontend serves the app and proxies `/api/...` requests to the backend. MongoDB is available only
+on the private Compose network.
+
+1. Copy `.env.example` to `.env` and replace the required credentials. Use alphanumeric MongoDB
+   usernames and passwords because the backend connection string embeds them directly. Keep `.env`
+   private. For profile image uploads, set the three Cloudinary values.
+2. On the server, install Docker Engine and the Docker Compose plugin, then run:
+
+   ```sh
+   docker compose up -d --build
+   ```
+
+3. Open `http://SERVER_IP:8080` (or the port set in `FRONTEND_PORT`). Configure your server firewall
+   and reverse proxy to expose that frontend port over HTTPS.
+
+Useful operations:
+
+```sh
+docker compose ps
+docker compose logs -f backend frontend mongodb
+docker compose down
+```
+
+`docker compose down` keeps database data in the `mongodb_data` volume. Do not use `-v` unless you
+intend to permanently delete that data. The database user initialization script runs only when
+MongoDB initializes an empty data directory.
+
 <h2>🛠️ Installation Steps:</h2>
 
-docker build -t sparklines-backend . && docker run --rm --env-file .env -p 3000:3000 sparklines-backend
+For a full deployment, use the Docker Compose instructions above. They build and connect the frontend, backend, and MongoDB together.
 
 ### Web:-
 

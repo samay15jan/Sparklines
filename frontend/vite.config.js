@@ -18,6 +18,6 @@ export default defineConfig({
   },
   plugins: [react(), macrosPlugin()],
   define: {
-    'process.env': process.env,
+    'process.env.USERID_DEFAULT': JSON.stringify(process.env.USERID_DEFAULT || ''),
   },
 })
