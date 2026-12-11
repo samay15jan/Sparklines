@@ -1,6 +1,6 @@
 {
-  "version": "3.10.1",
-  "created": "2025-06-18T02:17:06Z",
+  "version": "4.6.0",
+  "created": "2026-12-11T18:58:08Z",
   "files": [
     {
       "path": ".nojekyll"
@@ -9,22 +9,43 @@
       "path": "404.html"
     },
     {
+      "path": "actions/generatetoken.md"
+    },
+    {
       "path": "actions/generatetoken/index.html"
+    },
+    {
+      "path": "actions/imageuploader.md"
     },
     {
       "path": "actions/imageuploader/index.html"
     },
     {
+      "path": "actions/likedmusic.md"
+    },
+    {
       "path": "actions/likedmusic/index.html"
+    },
+    {
+      "path": "actions/recentlyplayed.md"
     },
     {
       "path": "actions/recentlyplayed/index.html"
     },
     {
+      "path": "actions/updatefollowing.md"
+    },
+    {
       "path": "actions/updatefollowing/index.html"
     },
     {
+      "path": "auth/login.md"
+    },
+    {
       "path": "auth/login/index.html"
+    },
+    {
+      "path": "auth/register.md"
     },
     {
       "path": "auth/register/index.html"
@@ -33,13 +54,25 @@
       "path": "CNAME"
     },
     {
+      "path": "details/albums.md"
+    },
+    {
       "path": "details/albums/index.html"
+    },
+    {
+      "path": "details/artists.md"
     },
     {
       "path": "details/artists/index.html"
     },
     {
+      "path": "details/playlists.md"
+    },
+    {
       "path": "details/playlists/index.html"
+    },
+    {
+      "path": "details/songs.md"
     },
     {
       "path": "details/songs/index.html"
@@ -48,7 +81,16 @@
       "path": "index.html"
     },
     {
+      "path": "llms.txt"
+    },
+    {
+      "path": "lyrics.md"
+    },
+    {
       "path": "lyrics/index.html"
+    },
+    {
+      "path": "modules.md"
     },
     {
       "path": "modules/index.html"
@@ -60,7 +102,13 @@
       "path": "package.json"
     },
     {
+      "path": "playlist/createplaylist.md"
+    },
+    {
       "path": "playlist/createplaylist/index.html"
+    },
+    {
+      "path": "playlist/updateplaylist.md"
     },
     {
       "path": "playlist/updateplaylist/index.html"
@@ -76,6 +124,9 @@
     },
     {
       "path": "resources/js/config.js"
+    },
+    {
+      "path": "resources/js/instagram.js"
     },
     {
       "path": "resources/js/lunr.js"
@@ -108,28 +159,56 @@
       "path": "robots.txt"
     },
     {
+      "path": "search/albums.md"
+    },
+    {
       "path": "search/albums/index.html"
+    },
+    {
+      "path": "search/all.md"
     },
     {
       "path": "search/all/index.html"
     },
     {
+      "path": "search/artists.md"
+    },
+    {
       "path": "search/artists/index.html"
+    },
+    {
+      "path": "search/playlists.md"
     },
     {
       "path": "search/playlists/index.html"
     },
     {
+      "path": "search/songs.md"
+    },
+    {
       "path": "search/songs/index.html"
     },
     {
-      "path": "sitemap.xml.gz"
+      "path": "sitemap.xml"
+    },
+    {
+      "path": "sitemap.xml.gz",
+      "old": true
+    },
+    {
+      "path": "user/addlanguage.md"
     },
     {
       "path": "user/addlanguage/index.html"
     },
     {
+      "path": "user/fetchprofile.md"
+    },
+    {
       "path": "user/fetchprofile/index.html"
+    },
+    {
+      "path": "user/updatedata.md"
     },
     {
       "path": "user/updatedata/index.html"
