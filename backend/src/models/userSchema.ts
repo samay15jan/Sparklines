@@ -80,7 +80,7 @@ const userSchema = new Schema<UserDoc>({
 
 // Generate a random username before saving the document
 userSchema.pre('save', async function (next) {
-  if (!this.isModified('username')) {
+  if (this.isNew && !this.username) {
     const randomNumber = Math.round(Math.random() * 1000000)
     this.username = `user_${randomNumber}`
   }

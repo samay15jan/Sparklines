@@ -113,16 +113,32 @@ const Auth = ({ data }) => {
   }
 
   const setDataLocally = (data) => {
-    localStorage.setItem('userId', data?.userId || '')
-    localStorage.setItem('email', data?.email || '')
-    localStorage.setItem('username', data?.username || '')
-    localStorage.setItem('profilePic', data?.profilePic || '')
-    localStorage.setItem(
-      'languages',
-      Array.isArray(data?.languages)
-        ? data.languages.join(',')
-        : data?.languages || ''
-    )
+    const userId = data?.userId
+    if (!userId) return
+
+    localStorage.setItem('userId', userId)
+    if (data.email) localStorage.setItem('email', data.email)
+    if (data.username) localStorage.setItem('username', data.username)
+    if (data.profilePic) localStorage.setItem('profilePic', data.profilePic)
+
+    const responseLanguages = Array.isArray(data.languages)
+      ? data.languages.join(',')
+      : data.languages
+    const cachedLanguages = localStorage.getItem(`languages:${userId}`)
+    const legacyLanguages =
+      localStorage.getItem('languagesAccountId') === userId
+        ? localStorage.getItem('languages')
+        : ''
+    const languages = responseLanguages || cachedLanguages || legacyLanguages
+
+    if (languages) {
+      localStorage.setItem('languages', languages)
+      localStorage.setItem(`languages:${userId}`, languages)
+      localStorage.setItem('languagesAccountId', userId)
+    } else {
+      localStorage.removeItem('languages')
+      localStorage.removeItem('languagesAccountId')
+    }
   }
 
   return (

@@ -1,17 +1,38 @@
+
 services:
   mongodb:
     image: mongo:8.0
     container_name: mongodb
     restart: unless-stopped
+
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: sparklines
+
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD}
+
     ports:
       - "127.0.0.1:27017:27017"
+
     volumes:
       - mongodb_data:/data/db
+      - ./init:/docker-entrypoint-initdb.d:ro
+
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --username
+        - ${MONGO_ROOT_USERNAME}
+        - --password
+        - ${MONGO_ROOT_PASSWORD}
+        - --authenticationDatabase
+        - admin
+        - --eval
+        - "db.adminCommand('ping').ok"
       interval: 10s
       timeout: 5s
       retries: 5

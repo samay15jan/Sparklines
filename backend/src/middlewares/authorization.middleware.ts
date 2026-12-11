@@ -35,6 +35,7 @@ export class Authorization {
         username: `${user.username}`,
         email: `${user.email}`,
         profilePic: `${user.profilePic}`,
+        languages: user.languages || [],
       }
 
       res.json({ status: globalConstants.status.success, message: 'Successfully authorized ', data: userData })

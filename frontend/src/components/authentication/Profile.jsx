@@ -25,10 +25,13 @@ const Input = styled.input`
 
 const Profile = ({ data, onNext, alreadyLoggedIn }) => {
   const [loading, setLoading] = useState('')
+  const [profileError, setProfileError] = useState('')
   const imageUrl =
     data.profilePic ||
     'https://res.cloudinary.com/sparklines/image/upload/c_fill,h_500,w_500/v1710355835/default/bzcj4ipftbmo48v30din.png'
-  const [name, setName] = useState('')
+  const [name, setName] = useState(
+    alreadyLoggedIn ? data.username || '' : ''
+  )
   const [pic, setPic] = useState(imageUrl)
   const userId = data.userId
   const email = data.email
@@ -42,26 +45,31 @@ const Profile = ({ data, onNext, alreadyLoggedIn }) => {
   }
 
   const handleNext = async () => {
+    setProfileError('')
     try {
-      if (name || (data.username && pic)) {
-        let params
-        if (alreadyLoggedIn) {
-          params = {
-            username: data.username,
-            profilePic: pic,
-            userId: data.userId,
-          }
-        } else params = { username: name, profilePic: pic, userId: userId }
-        const response = await updateUsername(params)
-        if (response) {
-          setDataLocally(response)
-          onNext()
-        } else {
-          console.log(response.error)
-        }
+      const username = name.trim() || data.username || ''
+      if (!username) {
+        setProfileError('Enter a username or choose Skip to continue.')
+        return
       }
+
+      const response = await updateUsername({
+        username,
+        profilePic: pic,
+        userId,
+      })
+      if (!response?.username) {
+        setProfileError(
+          response?.error || 'Your profile could not be saved. Please try again.'
+        )
+        return
+      }
+
+      setDataLocally(response)
+      onNext()
     } catch (error) {
       console.log(error)
+      setProfileError('Your profile could not be saved. Please try again.')
     }
   }
 
@@ -95,12 +103,15 @@ const Profile = ({ data, onNext, alreadyLoggedIn }) => {
       updatedData?.profilePic || pic || imageUrl
     )
     if (updatedData?.languages !== undefined) {
+      const languages = Array.isArray(updatedData.languages)
+        ? updatedData.languages.join(',')
+        : updatedData.languages
       localStorage.setItem(
         'languages',
-        Array.isArray(updatedData.languages)
-          ? updatedData.languages.join(',')
-          : updatedData.languages
+        languages
       )
+      localStorage.setItem(`languages:${userId}`, languages)
+      localStorage.setItem('languagesAccountId', userId)
     }
   }
 
@@ -118,11 +129,7 @@ const Profile = ({ data, onNext, alreadyLoggedIn }) => {
 
   return (
     <motion.div initial={{ scale: 0.5 }} animate={{ scale: 0.9 }}>
-      {alreadyLoggedIn ? (
-        <h1 className='mb-5 font-bold text-center'>Update Profile Pic</h1>
-      ) : (
-        <Heading>{'Complete your Profile'}</Heading>
-      )}
+      <Heading>{alreadyLoggedIn ? 'Edit your Profile' : 'Complete your Profile'}</Heading>
       <Container>
         <>
           <motion.label
@@ -151,29 +158,32 @@ const Profile = ({ data, onNext, alreadyLoggedIn }) => {
           />
         </>
       </Container>
+      <Input
+        placeholder='Username'
+        type='text'
+        value={name}
+        onChange={handleName}
+        autoComplete='username'
+      />
       {alreadyLoggedIn ? (
-        ''
+        <>
+          <button
+            type='button'
+            className='flex justify-center items-center w-full mt-1 text-white text-lg border mt-5 mb-2 rounded-md bg-[#23233f]'
+            onClick={handleNext}
+          >
+            Save
+          </button>
+          {profileError && <p role='alert' className='mt-2 text-sm text-red-500'>{profileError}</p>}
+        </>
       ) : (
-        <Input
-          placeholder='Name'
-          type='name'
-          value={name}
-          onChange={handleName}
-          autoComplete='off'
-        />
-      )}
-      {alreadyLoggedIn ? (
-        <button
-          className='flex justify-center items-center w-full mt-1 text-white text-lg border mt-5 mb-2 rounded-md bg-[#23233f]'
-          onClick={handleNext}
-        >
-          Save
-        </button>
-      ) : (
-        <div className='grid grid-cols-2 space-x-1'>
-          <SendButton value='Skip' onclick={handleSkip} />
-          <SendButton value='Next' onclick={handleNext} />
-        </div>
+        <>
+          <div className='grid grid-cols-2 space-x-1'>
+            <SendButton value='Skip' onclick={handleSkip} />
+            <SendButton value='Next' onclick={handleNext} />
+          </div>
+          {profileError && <p role='alert' className='mt-2 text-sm text-red-500'>{profileError}</p>}
+        </>
       )}
     </motion.div>
   )

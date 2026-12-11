@@ -56,8 +56,12 @@ const Languages = () => {
           ? language.join(',')
           : Array.isArray(language.languages)
             ? language.languages.join(',')
+            : typeof language === 'string'
+              ? language
             : selectedLang.join(',')
         localStorage.setItem('languages', savedLanguages)
+        localStorage.setItem(`languages:${userId}`, savedLanguages)
+        localStorage.setItem('languagesAccountId', userId)
       } else {
         setResponse('Failed!')
         return

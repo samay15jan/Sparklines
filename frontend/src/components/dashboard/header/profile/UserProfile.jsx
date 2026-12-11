@@ -31,11 +31,16 @@ const UserProfile = () => {
   }, [open])
 
   function handleLogout() {
-    localStorage.removeItem('userId')
-    localStorage.removeItem('email')
-    localStorage.removeItem('username')
-    localStorage.removeItem('profilePic')
-    localStorage.removeItem('languages')
+    const userId = localStorage.getItem('userId')
+    if (userId && localStorage.getItem('languages')) {
+      localStorage.setItem('languagesAccountId', userId)
+      localStorage.setItem(
+        `languages:${userId}`,
+        localStorage.getItem('languages')
+      )
+    }
+    localStorage.clear();
+    sessionStorage.clear();
     navigate('/')
   }
 
