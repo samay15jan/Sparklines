@@ -1,120 +1,49 @@
 import React, { useState } from 'react'
-import { Text, Newline, Box, useApp } from 'ink'
+import { Text, Newline, Box } from 'ink'
 import { PasswordInput, EmailInput } from '@inkjs/ui'
 import axios from 'axios'
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
 import Gradient from 'ink-gradient'
+import { apiBase, updateConfig } from '../utils/config.js'
 
 const auth = ({ handleMenu, setShowAuth }) => {
-	const { exit } = useApp()
 	const [type, setType] = useState(true)
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
 	const [errorMessage, setErrorMessage] = useState(null)
 	const [successMessage, setSuccessMessage] = useState(null)
 
-	const handleRegistration = async () => {
+	// register -> login -> fetch profile -> create a never-expiring API key
+	const handleSubmit = async () => {
 		try {
 			if (!email.length > 0 || !password.length > 0) {
 				setErrorMessage('Error: Fields cannot be empty')
 				return
 			}
-			const userData = { email: email, password: password }
-			const registeredUser = await axios.post(
-				'https://sparklines-backend.vercel.app/auth/register',
-				userData
-			)
-			if (registeredUser.data) {
-				const response = await axios.post(
-					'https://sparklines-backend.vercel.app/auth/login',
-					userData
-				)
-				const authToken = { Authorization: `Bearer ${response.data.data}` }
-				const loggedInUser = await axios.get(
-					'https://sparklines-backend.vercel.app/user/profile',
-					{
-						headers: authToken,
-					}
-				)
-				if (loggedInUser.data) {
-					const userData = {
-						userId: loggedInUser.data.data.userId,
-						expiry: 'never',
-					}
-					const apiToken = await axios.post(
-						'https://sparklines-backend.vercel.app/token/generate',
-						userData
-					)
-					setSuccessMessage(loggedInUser.data.message)
-					saveDataToFile({ token: apiToken.data.data.apiKey })
-					setShowAuth(false)
-				}
-			} else {
-				setErrorMessage('Error: Failed to create account')
+			const base = apiBase()
+			const userData = { email, password }
+			if (handleMenu === 'register') {
+				await axios.post(`${base}/auth/register`, userData)
 			}
-		} catch (error) {
-			setErrorMessage('Error: Server Error')
-			return
-		}
-	}
-
-	const handleLogin = async () => {
-		try {
-			if (!email.length > 0 || !password.length > 0) {
-				setErrorMessage('Error: Fields cannot be empty')
-				return
-			}
-			const userData = { email: email, password: password }
-			const response = await axios.post(
-				'https://sparklines-backend.vercel.app/auth/login',
-				userData
-			)
-			const authToken = { Authorization: `Bearer ${response.data.data}` }
-			const loggedInUser = await axios.get(
-				'https://sparklines-backend.vercel.app/user/profile',
-				{
-					headers: authToken,
-				}
-			)
-			if (loggedInUser.data) {
-				const userData = {
-					userId: loggedInUser.data.data.userId,
-					expiry: 'never',
-				}
-				const apiToken = await axios.post(
-					'https://sparklines-backend.vercel.app/token/generate',
-					userData
-				)
-				setSuccessMessage(loggedInUser.data.message)
-				saveDataToFile({ apiKey: apiToken.data.data.apiKey })
-				setShowAuth(false)
-			}
-		} catch (error) {
-			setErrorMessage('Error: ', error)
-			return
-		}
-	}
-
-	function saveDataToFile(data) {
-		const configPath = path.join(os.homedir(), '.sparklines', 'config')
-		const dataString = JSON.stringify(data, null, 2)
-
-		fs.mkdir(path.dirname(configPath), { recursive: true }, (err) => {
-			if (err) {
-				setSuccessMessage('Error creating API location')
-				exit()
-			}
-
-			fs.writeFile(configPath, dataString, (err) => {
-				if (err) {
-					setSuccessMessage('Error writing API key')
-					exit()
-				}
-				setSuccessMessage(`Success`)
+			const login = await axios.post(`${base}/auth/login`, userData)
+			const profile = await axios.get(`${base}/user/profile`, {
+				headers: { Authorization: `Bearer ${login.data.data}` },
 			})
-		})
+			const { userId, username } = profile.data.data
+			const apiToken = await axios.post(`${base}/token/generate`, {
+				userId,
+				expiry: 'never',
+			})
+			// userId is needed by the /user routes (liked songs, recently played)
+			updateConfig({ apiKey: apiToken.data.data.apiKey, userId, username })
+			setErrorMessage(null)
+			setSuccessMessage(profile.data.message)
+			setShowAuth(false)
+		} catch (error) {
+			setSuccessMessage(null)
+			setErrorMessage(
+				`Error: ${error?.response?.data?.message || error?.message || 'Server Error'}`
+			)
+		}
 	}
 
 	return (
@@ -149,16 +78,12 @@ const auth = ({ handleMenu, setShowAuth }) => {
 						placeholder='Enter password...'
 						value={password}
 						onChange={(value) => setPassword(value)}
-						onSubmit={
-							handleMenu === 'register' ? handleRegistration : handleLogin
-						}
+						onSubmit={handleSubmit}
 					/>
 				)}
 			</Box>
 			<Gradient name='morning'>
-				<Text bold>
-					{errorMessage === null ? errorMessage : successMessage}
-				</Text>
+				<Text bold>{errorMessage || successMessage}</Text>
 			</Gradient>
 		</Box>
 	)

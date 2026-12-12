@@ -1,68 +1,49 @@
-import React, { useEffect, useState } from 'react'
-import { Box, Text, useFocus } from 'ink'
-import { Select } from '@inkjs/ui'
-import { hexColors, colors } from '../utils/colors.js'
-import Gradient from 'ink-gradient'
+import React, { useMemo } from 'react'
+import ListBox from './ListBox.js'
+import { songLabel } from '../utils/songs.js'
+import { usePlayer } from '../player/PlayerProvider.js'
+import { colors } from '../utils/colors.js'
 
-export function formatLabel (name, artist) {
-	const formattedName = name?.split('(')[0]
-	const formattedArtist = artist?.split(', ')[0]
-	return `${formattedName} - ${formattedArtist}`
-}
+// The middle pane: the songs of whatever is open (playlist, album, liked...).
+const Simulation = ({ id, width, height, source, songs, errorText, onHighlight }) => {
+	const { player, state } = usePlayer()
+	const items = useMemo(
+		() =>
+			songs.map((song) => ({
+				id: song.id,
+				label: songLabel(song),
+				song,
+				tag: state.likedIds.has(song.id) ? '♥' : undefined,
+				tagColor: colors.primary,
+			})),
+		[songs, state.likedIds]
+	)
 
-const Simulation = ({ id, data, returnPlaySongId, songFinished }) => {
-	const { isFocused } = useFocus({ id })
-	const [options, setOptions] = useState([])
-	const [playingSongId, setPlayingSongId] = useState(false)
-
-	useEffect(() => {
-		returnPlaySongId(playingSongId)
-	}, [playingSongId])
-
-	useEffect(() => {
-		if (data) {
-			const updatedOptions = data.map((song) => ({
-				label: formatLabel(song?.name || song?.title, song?.primaryArtists),
-				value: song.id,
-			}))
-			setOptions(updatedOptions)
-		}
-	}, [data])
-
-	useEffect(() => {
-		if (songFinished) {
-			const selectedIndex = data.findIndex((item) => item.id === playingSongId)
-			if (selectedIndex !== -1 && selectedIndex < data.length - 1) {
-				returnPlaySongId(data[selectedIndex + 1].id)
-			} else {
-				returnPlaySongId(null) // Implement Recommendations here
-			}
-		}
-	}, [songFinished])
-
+	const title = source.title ? `Simulation · ${source.title}` : 'Simulation'
 	return (
-		<Box
-			flexDirection='column'
-			borderColor={isFocused ? `${colors.primary}` : 'white'}
-			borderDimColor={!isFocused}
-			borderStyle='round'
-			width='100%'
-		>
-			<Box position='relative' marginTop='-1px' marginLeft='1px'>
-				<Gradient name='morning'>
-					<Text bold color={isFocused ? `${colors.primary}` : `white`}>
-						{hexColors.primary(' ' + 'Simulation' + ' ')}
-					</Text>
-				</Gradient>
-			</Box>
-			<Select
-				visibleOptionCount={20}
-				options={options}
-				isDisabled={!isFocused}
-				highlightText
-				onChange={(id) => setPlayingSongId(id)}
-			/>
-		</Box>
+		<ListBox
+			id={id}
+			title={title.length > width - 6 ? `${title.slice(0, width - 7)}…` : title}
+			items={items}
+			rows={height - 2}
+			width={width}
+			height={height}
+			selectedId={state.current?.id}
+			loading={source.loading}
+			emptyText={
+				errorText && source.kind === 'playlist'
+					? `${errorText} - check your connection and restart`
+					: source.kind === 'liked'
+					? 'No liked songs yet - press l while a song plays'
+					: source.kind === 'recent'
+						? 'Nothing played yet'
+						: 'No songs'
+			}
+			resetKey={`${source.kind}:${source.id}`}
+			autoFocus
+			onHighlight={onHighlight}
+			onSelect={(row, index) => player.playFrom(songs, index)}
+		/>
 	)
 }
 

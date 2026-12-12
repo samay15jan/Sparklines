@@ -1,5 +1,5 @@
  <p align="center">
-  <img src="docs/logo.png" alt="Sparklines TUI" width="600"/>
+  <img src="assets/logo.png" alt="Sparklines TUI" width="600"/>
   <br>
   **Terminal Music Player**
   <br>
@@ -31,7 +31,7 @@
 ---
 
 <p align="center">
-  <img src="docs/demo.png" alt="Demo">
+  <img src="assets/demo.png" alt="Demo">
 </p>
 
 ---
@@ -42,7 +42,7 @@
 
 The project allows users to:
 
-- Search songs, albums, and artists
+- Search songs and albums
 - Stream music directly from the terminal
 - Manage playback and queues
 - Authenticate against the Sparklines backend
@@ -56,70 +56,86 @@ Over time, the project evolved into a fully interactive terminal application.
 
 ## Features
 
-- Search songs, artists and albums
-- Stream music directly from terminal
-- Authentication support
-- Queue management
-- Playback controls
-- Keyboard shortcuts
-- Continuous playback
-- Rich React Ink interface
+- Greeting with your Sparklines username
+- Search **songs and albums** (one query, `t` switches between them)
+- Playlists, albums and charts, plus **Liked Songs** and **Recently Played** (synced with your account)
+- **Queue** you can add to, reorder-by-jump, remove from and clear
+- **Next / previous**, shuffle, repeat (off / all / one), seek, volume, speed
+- **Continuous playback**: when the queue ends, recommendations for the current song keep it going (toggle with `u`)
+- **Resumes where you left off**: last song, position, queue and settings are restored on launch (paused, never autoplays)
+- Lyrics tab (coming soon)
+
+## Requirements
+
+- Node.js 18+
+- [mpv](https://mpv.io) for audio (`brew install mpv`, `sudo apt install mpv`, `winget install mpv`)
+- A terminal of at least 80x20
 
 ---
 
 ## Installation
 
-### NPM
-
 ```bash
 npm install -g sparklines-tui
-```
-
-### Verify
-
-```bash
-sparklines-tui --help
+sparklines-tui --register   # or --login
+sparklines-tui
 ```
 
 ---
 
 ## Usage
 
-### Start Application
-
 ```bash
-sparklines-tui
+sparklines-tui             # start
+sparklines-tui --login     # log in
+sparklines-tui --register  # create an account
+sparklines-tui --logout    # forget the login and the resume data
+sparklines-tui --version
 ```
 
-### Available Commands
+### Keyboard shortcuts (press `?` in the app)
 
-```bash
-sparklines-tui --login
-sparklines-tui --register
-sparklines-tui --help
-```
+| Key | Action |
+| --- | --- |
+| `Tab`, `ctrl+a` `ctrl+s` `ctrl+d` `ctrl+f` | move between panels |
+| `↑ ↓` / `j k`, `g G` | move in a list |
+| `Enter` | play / open the selected item |
+| `space` | play / pause (also resumes the last session) |
+| `n` `p` | next / previous (`p` restarts the song after 3s) |
+| `← →` | seek 5 seconds |
+| `[` `]`, `m` | volume, mute |
+| `ctrl+← →` | playback speed |
+| `l` / `L` | like the playing song / the song under the cursor |
+| `a` / `A` | add to queue / play next |
+| `s` `r` `u` | shuffle, repeat, autoplay |
+| `ctrl+k` | search (`t` songs/albums, `/` edit query) |
+| `ctrl+q` | queue (`d` remove, `c` clear, `Enter` jump) |
+| `ctrl+l` | lyrics |
+| `ctrl+x` | hide the side panel |
+| `q`, `ctrl+c` | quit |
+
+### Configuration
+
+Everything lives in `~/.sparklines` (`config`, `state.json`, `logs/mpv.log`).
+
+| Variable | Purpose |
+| --- | --- |
+| `SPARKLINES_HOME` | use another config folder |
+| `SPARKLINES_API` | use another backend (default: the hosted one) |
+| `SPARKLINES_MPV` | path to the mpv binary |
+| `SPARKLINES_MPV_ARGS` | extra mpv flags, e.g. `--audio-device=...` |
 
 ---
 
 ## Development
 
-### Clone Repository
-
 ```bash
 git clone https://github.com/samay15jan/sparklines.git
-cd sparklines
-```
-
-### Install Dependencies
-
-```bash
+cd sparklines/tui
 npm install
-```
-
-### Start Development Environment
-
-```bash
-npm run dev
+npm run dev          # babel --watch
+npm run build
+npm run test:unit    # player logic, API shapes, config (no network, no mpv)
 ```
 
 ---

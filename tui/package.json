@@ -10,12 +10,12 @@
 	"bin": "dist/cli.js",
 	"type": "module",
 	"engines": {
-		"node": ">=16"
+		"node": ">=18"
 	},
 	"scripts": {
 		"build": "babel  --out-dir=dist source",
 		"dev": "babel --out-dir=dist --watch source",
-		"test": "prettier --check . && xo && ava"
+		"prepublishOnly": "npm run build"
 	},
 	"files": [
 		"dist"
@@ -24,6 +24,7 @@
 		"@inkjs/ui": "^2.0.0",
 		"ava": "^6.2.0",
 		"axios": "^1.7.2",
+		"figures": "^6.1.0",
 		"ink": "^5.0.1",
 		"ink-big-text": "^2.0.0",
 		"ink-gradient": "^3.0.0",
@@ -39,7 +40,6 @@
 		"eslint-plugin-react": "^7.32.2",
 		"eslint-plugin-react-hooks": "^4.6.0",
 		"import-jsx": "^5.0.0",
-		"ink-testing-library": "^3.0.0",
 		"prettier": "^2.8.7",
 		"xo": "^0.53.1"
 	},

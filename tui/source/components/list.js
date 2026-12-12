@@ -1,59 +1,26 @@
-import React, { useEffect, useState } from 'react'
-import { Box, Text, useFocus } from 'ink'
-import { Select } from '@inkjs/ui'
-import { hexColors, colors } from '../utils/colors.js'
-import Gradient from 'ink-gradient'
+import React, { useMemo } from 'react'
+import ListBox from './ListBox.js'
 
-const list = ({ id, menuLists, selectedMenu, returnId }) => {
-	const { isFocused } = useFocus({ id })
-	const [options, setOptions] = useState([])
+const TITLES = { playlists: 'Playlists', albums: 'Albums', charts: 'Charts' }
 
-	useEffect(() => {
-		const updatedOptions = menuLists
-			.filter((item) => item?.id === selectedMenu)
-			.flatMap((item) => item?.data || [])
-			.map((itemData) => ({
-				label: itemData?.name || itemData?.title,
-				value: itemData.id,
-			}))
-
-		setOptions(updatedOptions)
-	}, [menuLists, selectedMenu])
-
-	const handleChange = (newId) => {
-		const selectedMenuData = menuLists
-			.filter((item) => item?.id === selectedMenu)
-			.flatMap((item) => item?.data || [])
-		const filteredData = selectedMenuData.find((item) => item.id === newId)
-		returnId(filteredData?.id)
-	}
+// Left-hand list: playlists / albums / charts, depending on the menu.
+const List = ({ id, width, height, category, library, loading, selectedId, onSelect }) => {
+	const items = useMemo(() => library[category] || [], [library, category])
 	return (
-		<>
-			<Box
-				flexDirection='column'
-				borderColor={isFocused ? `${colors.primary}` : 'white'}
-				borderDimColor={!isFocused}
-				borderStyle='round'
-			>
-				<Box position='relative' marginTop='-1px' marginLeft='1px'>
-				<Gradient name='morning'>
-					<Text bold color={isFocused ? `${colors.primary}` : 'white'}>
-					{hexColors.primary(' ' + 'Playlists' + ' ')}
-					</Text>
-					</Gradient>
-				</Box>
-				<Select
-					visibleOptionCount={15}
-					options={options}
-					isDisabled={!isFocused}
-					onChange={(newId) => {
-						handleChange(newId)
-					}}
-					defaultValue={options[0]?.value}
-				/>
-			</Box>
-		</>
+		<ListBox
+			id={id}
+			title={TITLES[category]}
+			items={items.map((item) => ({ id: item.id, label: item.name, item }))}
+			rows={height - 2}
+			width={width}
+			height={height}
+			selectedId={selectedId}
+			loading={loading}
+			emptyText='Nothing here yet'
+			resetKey={category}
+			onSelect={(row) => onSelect(row.item)}
+		/>
 	)
 }
 
-export default list
+export default List
