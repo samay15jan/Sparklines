@@ -1,6 +1,6 @@
 input: .
-output: ./public
-url: https://docs.sparklines.samay15jan.com
+output: ./dist
+url: https://sparklines.samay15jan.com/docs
 branding:
   title: Sparklines
   label: Docs

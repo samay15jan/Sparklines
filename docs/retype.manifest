@@ -1,6 +1,6 @@
 {
   "version": "4.6.0",
-  "created": "2026-12-11T18:58:08Z",
+  "created": "2026-12-15T00:18:14Z",
   "files": [
     {
       "path": ".nojekyll"
@@ -79,6 +79,9 @@
     },
     {
       "path": "index.html"
+    },
+    {
+      "path": "index.md"
     },
     {
       "path": "llms.txt"

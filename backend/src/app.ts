@@ -35,12 +35,11 @@ export class App {
 
   private initializeMiddlewares() {
     const allowedOrigins = [
-      'https://sparklines.vercel.app',
       'https://sparklines.samay15jan.com',
       'http://localhost:3001',
       'http://localhost:4173',
       'http://localhost:5173',
-      'https://ba7e-103-164-24-185.ngrok-free.app',
+      'https://dev.samay15jan.com',
     ]
 
     this.app.use(morgan(this.config.log.format))
