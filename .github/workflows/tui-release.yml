@@ -1,36 +1,144 @@
-name: Sparklines TUI Release
+name: Release Sparklines TUI
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - "tui-v*"
 
 permissions:
-  packages: write
-  contents: read
+  contents: write
+
+concurrency:
+  group: sparklines-tui-release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  docker:
+  release:
+    name: Build and publish
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tui
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Login to GHCR
-        uses: docker/login-action@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          node-version: 20
+          registry-url: https://registry.npmjs.org
 
-      - name: Build Image
+      - name: Read and validate release version
+        id: version
+        shell: bash
         run: |
-          docker build \
-            -f TUI/Dockerfile \
-            -t ghcr.io/${{ github.repository_owner }}/sparklines-tui:latest \
-            TUI
+          VERSION="${GITHUB_REF_NAME#tui-v}"
+          PACKAGE_VERSION="$(node -p "require('./package.json').version")"
+          if [[ "$VERSION" != "$PACKAGE_VERSION" ]]; then
+            echo "Tag version ($VERSION) does not match tui/package.json ($PACKAGE_VERSION)." >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Push Image
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build TUI
+        run: npm run build
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Assemble release archive
+        id: archive
+        shell: bash
         run: |
-          docker push \
-            ghcr.io/${{ github.repository_owner }}/sparklines-tui:latest
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          STAGING="$RUNNER_TEMP/release"
+          mkdir -p "$STAGING/sparklines-tui"
+
+          npm prune --omit=dev
+          cp -a dist node_modules package.json "$STAGING/sparklines-tui/"
+          cp README.md "$STAGING/sparklines-tui/"
+
+          ARCHIVE="sparklines-tui-${VERSION}.tar.gz"
+          tar -czf "$RUNNER_TEMP/$ARCHIVE" -C "$STAGING" sparklines-tui
+          cd "$RUNNER_TEMP"
+          sha256sum "$ARCHIVE" > SHA256SUMS
+
+          echo "archive=$RUNNER_TEMP/$ARCHIVE" >> "$GITHUB_OUTPUT"
+          echo "checksum=$RUNNER_TEMP/SHA256SUMS" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$ARCHIVE" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" \
+            "${{ steps.archive.outputs.archive }}" \
+            "${{ steps.archive.outputs.checksum }}" \
+            ../install.sh \
+            --repo "${{ github.repository }}" \
+            --title "Sparklines TUI v${{ steps.version.outputs.version }}" \
+            --generate-notes
+
+      - name: Update AUR package
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          SHA256="${{ steps.archive.outputs.sha256 }}"
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > ~/.ssh/aur
+          chmod 600 ~/.ssh/aur
+          ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts 2>/dev/null
+          cat > ~/.ssh/config <<'EOF'
+          Host aur.archlinux.org
+            User aur
+            IdentityFile ~/.ssh/aur
+            IdentitiesOnly yes
+          EOF
+          chmod 600 ~/.ssh/config
+
+          git clone ssh://aur@aur.archlinux.org/sparklines-tui.git "$RUNNER_TEMP/aur"
+          cd "$RUNNER_TEMP/aur"
+
+          sed \
+            -e "s/__VERSION__/$VERSION/g" \
+            -e "s/__SHA256__/$SHA256/g" \
+            "$GITHUB_WORKSPACE/packaging/aur/PKGBUILD.in" > PKGBUILD
+
+          cat > .SRCINFO <<EOF
+          pkgbase = sparklines-tui
+            pkgdesc = Terminal music player for Sparklines
+            pkgver = $VERSION
+            pkgrel = 1
+            url = https://github.com/samay15jan/sparklines
+            arch = any
+            license = MIT
+            depends = nodejs>=18
+            depends = mpv
+            source = sparklines-tui-$VERSION.tar.gz::https://github.com/samay15jan/sparklines/releases/download/v$VERSION/sparklines-tui-$VERSION.tar.gz
+            sha256sums = $SHA256
+
+          pkgname = sparklines-tui
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PKGBUILD .SRCINFO
+          if ! git diff --cached --quiet; then
+            git commit -m "Update to $VERSION"
+            git push
+          else
+            echo "AUR package is already up to date."
+          fi
