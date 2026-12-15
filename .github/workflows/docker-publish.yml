@@ -1,4 +1,3 @@
-
 name: Build and Publish Docker Images
 
 on:
@@ -23,9 +22,16 @@ jobs:
 
       # Build Retype documentation
       - name: Build documentation
+        id: docs
         uses: retypeapp/action-build@latest
         with:
-          config_path: docs
+          config: docs
+
+      - name: Copy documentation into build context
+        run: |
+          mkdir -p docs/dist
+          cp -a "${{ steps.docs.outputs.retype-output-path }}/." docs/dist/
+          test -f docs/dist/index.html
 
       - name: Set image owner
         id: image
