@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-export const DEFAULT_API = 'http://localhost:5173/api'
+export const DEFAULT_API = 'https://sparklines.samay15jan.com/api'
 
 export const apiBase = () =>
 	(process.env.SPARKLINES_API || DEFAULT_API).replace(/\/+$/, '')
