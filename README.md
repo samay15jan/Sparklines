@@ -1,60 +1,68 @@
-<p align="center"><img src="https://socialify.git.ci/samay15jan/sparklines/image?description=1&amp;font=Rokkitt&amp;forks=1&amp;issues=1&amp;logo=https%3A%2F%2Fres.cloudinary.com%2Fsparklines%2Fimage%2Fupload%2Fc_fill%2Ch_500%2Cw_500%2Ftdliiyx6ibcsnnsijgmj%3F_a%3DBAMHUyXw0&amp;name=1&amp;owner=1&amp;pattern=Charlie%20Brown&amp;pulls=1&amp;stargazers=1&amp;theme=Auto" alt="project-image"></p>
+<p align="center"><img src="https://socialify.git.ci/samay15jan/sparklines/image?description=1&amp;font=Rokkitt&amp;forks=1&amp;issues=1&amp;logo=https%3A%2F%2Fres.cloudinary.com%2Fsparklines%2Fimage%2Fupload%2Fc_fill%2Ch_500%2Cw_500%2Ftdliiyx6ibcsnnsijgmj%3F_a%3DBAMHUyXw0&amp;name=1&amp;owner=1&amp;pattern=Charlie%20Brown&amp;pulls=1&amp;stargazers=1&amp;theme=Auto" alt="Sparklines project banner"></p>
 
 <p align="center">
-  <img src="https://res.cloudinary.com/sparklines/image/upload/mpf8cdmodwndfimt8ev7?_a=BAMHUyXw0" 
-       style="display: inline-block; margin: 0 2px; border-radius: 10px;" 
-       alt="project-screenshot" 
-       width="250">
-  <img src="https://res.cloudinary.com/sparklines/image/upload/fu3c76waegt41shqeb1y?_a=BAMHUyXw0" 
-       style="display: inline-block; margin: 0 2px; border-radius: 10px;" 
-       alt="project-screenshot" 
-       width="250">
-  <img src="https://res.cloudinary.com/sparklines/image/upload/xyysqd0uw6cu08zz2zhk?_a=BAMHUyXw0" 
-       style="display: inline-block; margin: 0 2px; border-radius: 10px;" 
-       alt="project-screenshot" 
-       width="250">
+  <img src="https://res.cloudinary.com/sparklines/image/upload/mpf8cdmodwndfimt8ev7?_a=BAMHUyXw0" alt="Sparklines screenshot" width="250">
+  <img src="https://res.cloudinary.com/sparklines/image/upload/fu3c76waegt41shqeb1y?_a=BAMHUyXw0" alt="Sparklines screenshot" width="250">
+  <img src="https://res.cloudinary.com/sparklines/image/upload/xyysqd0uw6cu08zz2zhk?_a=BAMHUyXw0" alt="Sparklines screenshot" width="250">
 </p>
 
-<a href='https://asciinema.org/a/696484'>
-	<p align="center">
-  	<img src="tui/assets/demo.png" 
-       style="display: inline-block; margin: 0 2px; border-radius: 10px;" 
-       alt="project-screenshot" 
-       width="500">
-	</p>
-</a>
+<p align="center"><a href="https://asciinema.org/a/696484"><img src="tui/assets/demo.png" alt="Sparklines TUI demo" width="500"></a></p>
 
-<h2>🧐 Features</h2>
+# Sparklines
 
-Here're some of the project's best features:
+Music discovery and playback for the web and terminal.
 
-- Music Discovery: Browse and search for millions of songs and albums.
-- Playlists: Create edit your very own custom playlists.
-- High-Quality Audio: Enjoy music in high-quality audio formats.
-- User Profiles: Manage your account like a pro.
-- Artist Profiles: Explore artist bios discographies and more.
-- Many more: Queue, lyrics, Downloads and what not.
-- TUI Version Available.
+## Live services
 
-### Deploy with Docker Compose
+| Service | URL |
+| --- | --- |
+| Web app | [sparklines.samay15jan.com](https://sparklines.samay15jan.com) |
+| Documentation | [sparklines.samay15jan.com/docs](https://sparklines.samay15jan.com/docs) |
+| Backend API | [sparklines.samay15jan.com/api](https://sparklines.samay15jan.com/api) |
 
-The root Compose file builds the web frontend and API, and starts MongoDB with a persistent volume.
-The frontend serves the app and proxies `/api/...` requests to the backend. MongoDB is available only
-on the private Compose network.
+## Features
 
-1. Copy `.env.example` to `.env` and replace the required credentials. Use alphanumeric MongoDB
-   usernames and passwords because the backend connection string embeds them directly. Keep `.env`
-   private. For profile image uploads, set the three Cloudinary values.
-2. On the server, install Docker Engine and the Docker Compose plugin, then run:
+- Discover and search songs, albums, artists, and playlists.
+- Play music, manage queues, and view lyrics.
+- Create playlists and manage your profile.
+- Use the web app or terminal interface (TUI).
+
+## Installation
+
+### Terminal app (TUI)
+
+#### Linux / macOS
+
+```bash
+curl -fsSL https://sparklines.samay15jan.com/install.sh | bash
+```
+
+#### Windows (Command Prompt)
+
+```cmd
+curl -fsSL https://sparklines.samay15jan.com/install.bat -o "%TEMP%\sparklines-install.bat" && "%TEMP%\sparklines-install.bat"
+```
+
+After installation, run `sparklines-tui -h` to see the help menu. The TUI requires [mpv](https://mpv.io) for audio playback.
+
+### Web app
+
+Open the [Sparklines web app](https://sparklines.samay15jan.com) over HTTPS. On Android, choose **Install app** in Chrome. On iPhone or iPad, choose **Share → Add to Home Screen** in Safari. The app shell can launch offline, but account, API, and streaming features require a network connection.
+
+## Self-host with Docker Compose
+
+The root Compose file runs the frontend, backend API, and MongoDB. The frontend serves the web app and proxies `/api/...` requests to the backend. MongoDB stays on the private Compose network.
+
+1. Copy `.env.example` to `.env` and fill in the required credentials. Use alphanumeric MongoDB usernames and passwords because they are embedded in the connection string. Keep `.env` private. Cloudinary values are optional and only needed for profile image uploads.
+2. Install Docker Engine and the Docker Compose plugin, then start the services:
 
    ```sh
-   docker compose up -d --build
+   docker compose up -d
    ```
 
-3. Open `http://SERVER_IP:8080` (or the port set in `FRONTEND_PORT`). Configure your server firewall
-   and reverse proxy to expose that frontend port over HTTPS.
+3. Open `http://SERVER_IP:8080` (or the port set by `FRONTEND_PORT`). Configure your firewall and reverse proxy to expose the frontend over HTTPS.
 
-Useful operations:
+Useful commands:
 
 ```sh
 docker compose ps
@@ -62,101 +70,40 @@ docker compose logs -f backend frontend mongodb
 docker compose down
 ```
 
-`docker compose down` keeps database data in the `mongodb_data` volume. Do not use `-v` unless you
-intend to permanently delete that data. The database user initialization script runs only when
-MongoDB initializes an empty data directory.
+`docker compose down` keeps database data in the `mongodb_data` volume. Do not use `-v` unless you intend to delete that data. The database initialization script runs only when MongoDB initializes an empty data directory.
 
-### Install Sparklines on a device
+## Development
 
-Serve the app over HTTPS, then open its site on your device. In Android Chrome, choose **Install app**
-from the browser menu. On iPhone or iPad, open the site in Safari, tap **Share**, then **Add to Home
-Screen**. The app shell and static files are cached for offline launch; account, API, and music
-streaming features still need a network connection.
-
-<h2>🛠️ Installation Steps:</h2>
-
-For a full deployment, use the Docker Compose instructions above. They build and connect the frontend, backend, and MongoDB together.
-
-### Web:-
-
-#### Build from source:-
-
-<p>1. Clone the repository</p>
+### Web frontend
 
 ```bash
-git clone https://github.com/samay15jan/sparklines && cd sparklines
-```
-
-<p>2. Install dependencies:</p>
-
-```bash
+git clone https://github.com/samay15jan/sparklines.git
+cd sparklines/frontend
 npm install
-```
-
-<p>3. Run and Enjoy the project</p>
-
-```bash
 npm run dev
 ```
 
-<p>4. Navigate to http://localhost:5173 in your browser to access Sparklines.</p>
-  
-### TUI:-
+Vite serves the frontend at `http://localhost:5173`. Its `/api` proxy expects the backend at `http://localhost:3000`; start the backend separately using [`backend/README.md`](backend/README.md).
 
-#### Npm package:-
-[![npm version](https://badge.fury.io/js/sparklines-tui.svg)](https://www.npmjs.com/package/sparklines-tui)
+### Build the TUI from source
 
 ```bash
-npm install sparklines-tui -g
+git clone https://github.com/samay15jan/sparklines.git
+cd sparklines/tui
+npm install
+npm run build
+node dist/cli.js -h
 ```
 
-#### Build from Source :-
-<p>1. Clone the repository:</p>
+## Built with
 
-```bash
-git clone https://github.com/samay15jan/sparklines
-```
+- **Web:** React, Tailwind CSS, React Query
+- **TUI:** React, Ink, and Ink UI
 
-<p>2. Install dependencies:</p>
-
-```bash
-cd TUI && npm install
-```
-
-<p>3. Link the package globally:</p>
-
-```bash
-sudo npm install -g sparklines-tui && sudo npm link
-```
-
-<p>4. Start the app in development mode:</p>
-
-```bash
-npm run dev 
-```
-
-<p>5. find help </p>
-```bash
-sparklines-tui -h
-```
-
-<h2>💻 Built with</h2>
-
-Technologies used in the project:
-
-#### Web
-- React.js
-- Tailwind CSS
-- React Query
-
-#### TUI
-- React
-- Inkjs and Inkjs/ui
-
-<h2>🛡️ License:</h2>
+## License
 
 This project is licensed under the MIT License.
 
-### Contributing
+## Contributing
 
-Fork the repo, create a branch, and submit a pull request.
+Fork the repository, create a branch, and submit a pull request.

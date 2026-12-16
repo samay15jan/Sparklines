@@ -75,13 +75,21 @@ Over time, the project evolved into a fully interactive terminal application.
 
 ## Installation
 
+### Prebuilt installers
+
+**Linux / macOS**
+
 ```bash
-npm install -g sparklines-tui
-sparklines-tui --register   # or --login
-sparklines-tui
+curl -fsSL https://sparklines.samay15jan.com/install.sh | bash
 ```
 
----
+**Windows** (Command Prompt)
+
+```cmd
+curl -fsSL https://sparklines.samay15jan.com/install.bat -o "%TEMP%\sparklines-install.bat" && "%TEMP%\sparklines-install.bat"
+```
+
+After installation, run `sparklines-tui -h` to view the help menu.
 
 ## Usage
 
