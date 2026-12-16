@@ -61,7 +61,6 @@ const userSchema = new Schema<UserDoc>({
   },
   apiKey: {
     type: String,
-    unique: true,
   },
   apiKeyCreated: {
     type: Date,
@@ -77,6 +76,9 @@ const userSchema = new Schema<UserDoc>({
   recentlyPlayed: [songSchema],
   queue: [songSchema],
 })
+
+// Users without an API key should not participate in the uniqueness constraint.
+userSchema.index({ apiKey: 1 }, { unique: true, partialFilterExpression: { apiKey: { $type: 'string' } } })
 
 // Generate a random username before saving the document
 userSchema.pre('save', async function (next) {

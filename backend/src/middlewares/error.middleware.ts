@@ -9,6 +9,10 @@ interface ValidationError {
 }
 
 export const errorMiddleware = (error: HttpExceptionError, req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) {
+    return next(error)
+  }
+
   try {
     if (isCelebrateError(error)) {
       const message: ValidationError[] = []
