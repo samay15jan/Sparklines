@@ -61,7 +61,6 @@ jobs:
         run: |
           bun build ./dist/cli.js \
             --compile \
-            --minify \
             --target=${{ matrix.bun_target }} \
             --outfile "$RUNNER_TEMP/sparklines-tui-${{ matrix.target }}${{ matrix.extension }}"
 
@@ -86,6 +85,7 @@ jobs:
           ls -lh "$EXECUTABLE"
 
           upx --best --lzma "$EXECUTABLE"
+          upx -t "$EXECUTABLE"
 
           echo "Size after compression:"
           ls -lh "$EXECUTABLE"
