@@ -5,6 +5,7 @@ setlocal EnableExtensions
 set "REPO=samay15jan/Sparklines"
 set "ASSET=sparklines-tui-windows-x64.exe"
 set "INSTALL_DIR=%LOCALAPPDATA%\Programs\Sparklines\bin"
+set "MPV_DIR=C:\Program Files\MPV Player"
 set "TEMP_DIR=%TEMP%\sparklines-install"
 set "EXE=%TEMP_DIR%\%ASSET%"
 set "CHECKSUMS=%TEMP_DIR%\SHA256SUMS"
@@ -76,45 +77,68 @@ if errorlevel 1 (
     exit /b 1
 )
 
+echo.
+echo Checking MPV installation...
+
+if exist "%MPV_DIR%\mpv.exe" (
+    echo MPV is already installed.
+) else (
+    where mpv >nul 2>&1
+    if errorlevel 1 (
+        echo MPV is required for audio playback.
+
+        where winget >nul 2>&1
+        if errorlevel 1 (
+            echo WinGet was not found. Install MPV manually.
+        ) else (
+            choice /m "Install MPV using WinGet"
+            if errorlevel 2 goto :update_path
+
+            winget install --id shinchiro.mpv --exact
+        )
+    ) else (
+        echo MPV is already available.
+    )
+)
+
+:update_path
+echo.
 echo Updating user PATH...
 
-set "USER_PATH="
-for /f "tokens=2,*" %%A in ('reg query HKCU\Environment /v Path 2^>nul ^| findstr /i "Path"') do (
-    set "USER_PATH=%%B"
-)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+    "$userPath = [Environment]::GetEnvironmentVariable('Path', 'User');" ^
+    "$entries = @($userPath -split ';' | Where-Object { $_.Trim() });" ^
+    "$additions = @('%INSTALL_DIR%', '%MPV_DIR%');" ^
+    "foreach ($entry in $additions) {" ^
+    "  if (-not (Test-Path -LiteralPath $entry)) {" ^
+    "    if ($entry -eq '%MPV_DIR%') { Write-Host 'MPV directory not found. Skipping.' };" ^
+    "    continue" ^
+    "  };" ^
+    "  if (-not ($entries | Where-Object { $_.TrimEnd('\') -ieq $entry.TrimEnd('\') })) {" ^
+    "    $entries += $entry;" ^
+    "    Write-Host ('Added to PATH: ' + $entry)" ^
+    "  } else {" ^
+    "    Write-Host ('Already in PATH: ' + $entry)" ^
+    "  }" ^
+    "};" ^
+    "[Environment]::SetEnvironmentVariable('Path', ($entries -join ';'), 'User')"
 
-if not defined USER_PATH set "USER_PATH="
-
-echo ;%USER_PATH%; | find /i ";%INSTALL_DIR%;" >nul
 if errorlevel 1 (
-    reg add HKCU\Environment /v Path /t REG_EXPAND_SZ ^
-        /d "%USER_PATH%;%INSTALL_DIR%" /f >nul
-)
-
-echo.
-where mpv >nul 2>&1
-if errorlevel 1 (
-    echo mpv is required for audio playback.
-    where winget >nul 2>&1
-    if errorlevel 1 (
-        echo WinGet was not found. Install mpv manually.
-    ) else (
-        choice /m "Install mpv using WinGet"
-        if errorlevel 2 goto :finish
-        winget install --id shinchiro.mpv --exact
-    )
+    echo Warning: Could not update user PATH.
 ) else (
-    echo mpv is already installed.
+    echo User PATH updated.
 )
 
 :finish
 echo.
 echo Installation complete.
 echo.
-echo Run this in a new CMD window:
+echo Run these commands in a new terminal:
 echo   sparklines-tui
+echo   mpv
 echo.
 echo You may need to reopen your terminal for PATH changes.
+
 rmdir /s /q "%TEMP_DIR%" 2>nul
 exit /b 0
 
